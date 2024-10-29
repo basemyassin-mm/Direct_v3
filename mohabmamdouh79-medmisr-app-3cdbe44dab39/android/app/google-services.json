@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "275247812326",
+    "project_id": "medmisr-direct",
+    "storage_bucket": "medmisr-direct.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:275247812326:android:2663b994b81848ee0fb527",
+        "android_client_info": {
+          "package_name": "com.medmisr.direct"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "275247812326-h286ffbbrapaa3hjtcb578n2b2latfgd.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC0p1Hvdd9qUuEiEBGPt0ON3OYtbiBYEJw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "275247812326-h286ffbbrapaa3hjtcb578n2b2latfgd.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
