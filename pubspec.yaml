@@ -39,7 +39,7 @@ dependencies:
   google_maps_flutter:
   page_transition:
   file_picker:
-  easy_localization: ^3.0.7
+
   sliding_up_panel:
   flutter_sliding_up_panel:
   carousel_slider:
@@ -56,6 +56,7 @@ dependencies:
   badges: ^3.1.2
   flutter_expandable_fab: ^2.3.0
   circular_menu: ^4.0.0
+  easy_localization: ^3.0.7
 
 
 
