@@ -10,6 +10,12 @@ import io.flutter.plugins.GeneratedPluginRegistrant
 import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugin.common.MethodChannel.Result
 
+//import com.paymob.acceptsdk.IntentConstants
+//import com.paymob.acceptsdk.PayActivity
+//import com.paymob.acceptsdk.PayActivityIntentKeys
+//import com.paymob.acceptsdk.PayResponseKeys
+//import com.paymob.acceptsdk.SaveCardResponseKeys
+//import com.paymob.acceptsdk.ToastMaker
 
 
 
@@ -17,13 +23,13 @@ import io.flutter.plugin.common.MethodChannel.Result
 
 
 class MainActivity : FlutterActivity() {
- //   private val CHANNEL = "medmisr.flutter.accept/pay"
+    private val CHANNEL = "medmisr.flutter.accept/pay"
 
-    //    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent) {
+//        override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent) {
 //        super.onActivityResult(requestCode, resultCode, data)
 //        try {
 //            if (data.getExtras() != null) {
-//                val extras: Bundle = data.getExtras();
+//                val extras: Bundle = data.getExtras()!!;
 //                if (requestCode == 1) {
 //                    if (resultCode == IntentConstants.USER_CANCELED) {
 //                    } else if (resultCode == IntentConstants.MISSING_ARGUMENT) {
@@ -57,12 +63,11 @@ class MainActivity : FlutterActivity() {
 //                }
 //            }
 //        }catch (e:Exception){}
+//        }
 //
-//
-////    }
 //    override fun onCreate(savedInstanceState: Bundle?) {
 //        super.onCreate(savedInstanceState)
-//        // this.flutterEngine?.let { GeneratedPluginRegistrant.registerWith(it) }
+//         this.flutterEngine?.let { GeneratedPluginRegistrant.registerWith(it) }
 //        MethodChannel(flutterEngine?.dartExecutor?.binaryMessenger, CHANNEL).setMethodCallHandler { call, result ->
 //            if (call.method == "pay") {
 //                var paymentKey:String? = call.argument<String>("paymentKey")
@@ -80,17 +85,17 @@ class MainActivity : FlutterActivity() {
 //
 //    val pay_intent = Intent(activity, PayActivity::class.java)
 //
-////    pay_intent.putExtra(PayActivityIntentKeys.FIRST_NAME, "first_name");
-////    pay_intent.putExtra(PayActivityIntentKeys.LAST_NAME, "last_name");
-////    pay_intent.putExtra(PayActivityIntentKeys.BUILDING, "1");
-////    pay_intent.putExtra(PayActivityIntentKeys.FLOOR, "1");
-////    pay_intent.putExtra(PayActivityIntentKeys.APARTMENT, "1");
-////    pay_intent.putExtra(PayActivityIntentKeys.CITY, "Delhi");
-////    pay_intent.putExtra(PayActivityIntentKeys.STATE, "Delhi");
-////    pay_intent.putExtra(PayActivityIntentKeys.COUNTRY, "India");
-////    pay_intent.putExtra(PayActivityIntentKeys.EMAIL, "email@gmail.com");
-////    pay_intent.putExtra(PayActivityIntentKeys.PHONE_NUMBER, "2345678");
-////    pay_intent.putExtra(PayActivityIntentKeys.POSTAL_CODE, "1234");
+//    pay_intent.putExtra(PayActivityIntentKeys.FIRST_NAME, "first_name");
+//    pay_intent.putExtra(PayActivityIntentKeys.LAST_NAME, "last_name");
+//    pay_intent.putExtra(PayActivityIntentKeys.BUILDING, "1");
+//    pay_intent.putExtra(PayActivityIntentKeys.FLOOR, "1");
+//    pay_intent.putExtra(PayActivityIntentKeys.APARTMENT, "1");
+//    pay_intent.putExtra(PayActivityIntentKeys.CITY, "Delhi");
+//    pay_intent.putExtra(PayActivityIntentKeys.STATE, "Delhi");
+//    pay_intent.putExtra(PayActivityIntentKeys.COUNTRY, "India");
+//    pay_intent.putExtra(PayActivityIntentKeys.EMAIL, "email@gmail.com");
+//    pay_intent.putExtra(PayActivityIntentKeys.PHONE_NUMBER, "2345678");
+//    pay_intent.putExtra(PayActivityIntentKeys.POSTAL_CODE, "1234");
 //
 //    pay_intent.putExtra(PayActivityIntentKeys.PAYMENT_KEY, paymentKey)
 //    pay_intent.putExtra(PayActivityIntentKeys.THREE_D_SECURE_ACTIVITY_TITLE, "Verification")

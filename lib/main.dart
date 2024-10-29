@@ -72,14 +72,7 @@ import 'UI/ServicesCategoriesPages/HomeServicesPage.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await EasyLocalization.ensureInitialized();
-  await Firebase.initializeApp(
-      options: FirebaseOptions(
-          apiKey: "AIzaSyC0p1Hvdd9qUuEiEBGPt0ON3OYtbiBYEJw",
-          appId: "1:275247812326:android:2663b994b81848ee0fb527",
-          messagingSenderId: "275247812326",
-          projectId: "medmisr-direct",
-      ),
-  );
+  await Firebase.initializeApp();
   runApp(
     EasyLocalization(
       supportedLocales: [Locale('en', 'US'), Locale('ar', 'DZ')],

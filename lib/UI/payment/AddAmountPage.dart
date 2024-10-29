@@ -281,19 +281,24 @@ class _AddAmountPageState extends State<AddAmountPage> {
           try {
             switch (paymentMethod) {
               case 'fawry':
+                print("THIS IS AMMOUNT PAGE PAYMENT METHOD :${paymentMethod}");
                 String? refCode = await checkoutFawry(context, _amount);
                 showFawryDialog(context, refCode!);
                 break;
 
               case 'visa_mastercard':
+
+                print("THIS IS AMMOUNT PAGE PAYMENT METHOD :${paymentMethod}");
                 String paymentKey = await getPaymentKey(context, _amount.toString());
-                print("visaPayment");
+
                 _pay(paymentKey);
                 break;
 
               case 'vodafon_cash':
+
+                print("THIS IS AMMOUNT PAGE PAYMENT METHOD :${paymentMethod}");
                 String vodafonCashUrl = await generateAcceptWalletlink(context, _amount.toString());
-                print("voda Payment");
+
                 Navigator.push(
                   context,
                   MaterialPageRoute(
@@ -303,6 +308,8 @@ class _AddAmountPageState extends State<AddAmountPage> {
                 break;
 
               case 'bank_installment':
+
+                print("THIS IS AMMOUNT PAGE PAYMENT METHOD :${paymentMethod}");
                 String paymentKey = await getPaymentKey(context, _amount.toString());
                 print("bank Payment");
                 Navigator.push(

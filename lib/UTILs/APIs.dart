@@ -92,11 +92,12 @@ Future<String> getPaymentKey(BuildContext context, String amount) async {
     headers: {"Content-Language": Localizations.localeOf(context).languageCode},
   );
 
-
+  print("THIS IS GET PAYMENT KEY : ${amount} , ${prefs.get("api_token")}");
 
   if (response.statusCode == 200) {
     // Hide the loading dialog once the response is received
     Navigator.pop(context);
+    print("This is response body get payment key : ${json.decode(response.body)}");
     // If server returns an OK response, parse the JSON and return the token.
     return json.decode(response.body)['token'];
   } else if (response.statusCode.toString().contains("401")) {
@@ -154,7 +155,7 @@ Future<String> generateAcceptWalletlink(
     // Hide the loading dialog once the response is received
     Navigator.pop(context);
     // If server returns an OK response, parse the JSON and return the link
-    print(response.body);
+    print("this wallet link : ${response.body}");
     return json.decode(response.body)['link'];
   } else if (response.statusCode == 401) {
     // Hide the loading dialog once the response is received
@@ -253,6 +254,7 @@ Future<String?> checkoutFawry(BuildContext context, String _amount) async {
 
   if (response.statusCode == 200) {
     // If server returns an OK response, parse the JSON and return the token
+    print("this is chekout Fawry : ${response.body}");
     return json.decode(response.body)['token'].toString();
   } else if (response.statusCode == 401) {
     // Handle unauthorized access and logout
