@@ -312,21 +312,5 @@ class _DrugsCheckoutPageState extends State<DrugsCheckoutPage> {
     });
   }
 
-  /// Placeholder for your floating action widget
-  Widget floatingActionWidget(
-      BuildContext context,
-      String payAmount,
-      String paymentMethod,
-      String grossPrice,
-      List<DrugsData> createClaimsDrugsList,
-      String type) {
-    // Implement your floatingActionWidget logic here
-    // Example:
-    return FloatingActionButton(
-      onPressed: () {
-        // Your action here
-      },
-      child: Icon(Icons.payment),
-    );
-  }
+
 }

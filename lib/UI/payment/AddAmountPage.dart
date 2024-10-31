@@ -1,16 +1,13 @@
 import 'dart:async';
-import 'package:directapp/UI/PaymentWebviewPage.dart';
 import 'package:directapp/UI/payment/VodafonCashPage.dart';
+
 import 'package:directapp/UTILs/APIs.dart';
 import 'package:directapp/UTILs/CommonWidget.dart';
-import 'package:directapp/UTILs/Fawry.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-
 import 'package:flutter/services.dart';
+import 'package:flutter_paymob/flutter_paymob.dart';
 
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 class AddAmountPage extends StatefulWidget {
   AddAmountPage({Key? key, this.title}) : super(key: key);
@@ -23,6 +20,7 @@ class AddAmountPage extends StatefulWidget {
 class _AddAmountPageState extends State<AddAmountPage> {
   String _amount = "";
   String paymentMethod = "";
+
   @override
   void initState() {
     // TODO: implement initState
@@ -36,132 +34,132 @@ class _AddAmountPageState extends State<AddAmountPage> {
 
   @override
   Widget build(BuildContext context) {
-
     return Scaffold(
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        centerTitle: true,
         backgroundColor: Colors.white,
-        appBar: AppBar(
-          centerTitle: true,
-          backgroundColor: Colors.white,
-          elevation: 0,
-          leading: Container(
-            margin:
-                EdgeInsets.only(top: 0.0, left: 10.0, right: 5.0, bottom: 0.0),
-            child: Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
-                boxShadow: [
-                  new BoxShadow(
-                    color: Colors.grey.withOpacity(0.3),
-                    offset: new Offset(0.0, 0.0),
-                    blurRadius: 3.0,
-                  )
-                ],
+        elevation: 0,
+        leading: Container(
+          margin:
+              EdgeInsets.only(top: 0.0, left: 10.0, right: 5.0, bottom: 0.0),
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+              boxShadow: [
+                new BoxShadow(
+                  color: Colors.grey.withOpacity(0.3),
+                  offset: new Offset(0.0, 0.0),
+                  blurRadius: 3.0,
+                )
+              ],
+            ),
+            child: IconButton(
+              icon: new Icon(
+                Icons.arrow_back,
+                color: Colors.black,
               ),
-              child: IconButton(
-                icon: new Icon(
-                  Icons.arrow_back,
-                  color: Colors.black,
-                ),
-                onPressed: () => Navigator.pop(context),
-              ),
+              onPressed: () => Navigator.pop(context),
             ),
           ),
         ),
-        body: Container(
-          margin: EdgeInsets.only(left: 15, right: 15),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.start,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: <Widget>[
-              SizedBox(
-                height: 10,
-              ),
-              Center(
-                  child: Text(
-            tr('add_amount'),
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                    color: Colors.black,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 20),
-              )),
-              SizedBox(
-                height: 20,
-              ),
-              amountCard(),
-              SizedBox(
-                height: 20,
-              ),
-              Center(
-                child: Container(
-                  width: MediaQuery.of(context).size.width,
-                  child: Card(
-                    color: Colors.white,
-                    child: Container(
-                      padding: EdgeInsets.only(top: 5, bottom: 5),
-                      child: Theme(
-                        data: ThemeData(
-                            dividerColor: Colors.white,
-                            splashColor: Colors.transparent,
-                            highlightColor: Colors.transparent,
-                            hintColor: Colors.black,
-                            iconTheme: IconThemeData(size: 30, opacity: 1.0),
-                            fontFamily: 'Cairo'),
-                        child: ExpansionTile(
-                          initiallyExpanded: true,
-                          title: Column(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              Text(
-                                "${tr('payment_method')}",
-                                textAlign: TextAlign.start,
-                                style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.black,
-                                    fontSize: 16),
-                              ),
-                              Row(
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                children: <Widget>[
-                                  Icon(
-                                    Icons.attach_money,
-                                    color: Color.fromRGBO(240, 3, 20, 1.0),
-                                    size: 14,
-                                  ),
-                                  Text(
-                                    "$paymentMethod",
-                                    textAlign: TextAlign.start,
-                                    style: TextStyle(fontSize: 15),
-                                  ),
-                                ],
-                              )
-                            ],
-                          ),
+      ),
+      body: Container(
+        margin: EdgeInsets.only(left: 15, right: 15),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: <Widget>[
+            SizedBox(
+              height: 10,
+            ),
+            Center(
+                child: Text(
+              tr('add_amount'),
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                  color: Colors.black,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 20),
+            )),
+            SizedBox(
+              height: 20,
+            ),
+            amountCard(),
+            SizedBox(
+              height: 20,
+            ),
+            Center(
+              child: Container(
+                width: MediaQuery.of(context).size.width,
+                child: Card(
+                  color: Colors.white,
+                  child: Container(
+                    padding: EdgeInsets.only(top: 5, bottom: 5),
+                    child: Theme(
+                      data: ThemeData(
+                          dividerColor: Colors.white,
+                          splashColor: Colors.transparent,
+                          highlightColor: Colors.transparent,
+                          hintColor: Colors.black,
+                          iconTheme: IconThemeData(size: 30, opacity: 1.0),
+                          fontFamily: 'Cairo'),
+                      child: ExpansionTile(
+                        initiallyExpanded: true,
+                        title: Column(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
-                            Container(
-                                padding: EdgeInsets.only(
-                                    top: 10, left: 15, right: 15),
-                                child: buildPaymentRadioButtons(),),
+                            Text(
+                              "${tr('payment_method')}",
+                              textAlign: TextAlign.start,
+                              style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.black,
+                                  fontSize: 16),
+                            ),
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              children: <Widget>[
+                                Icon(
+                                  Icons.attach_money,
+                                  color: Color.fromRGBO(240, 3, 20, 1.0),
+                                  size: 14,
+                                ),
+                                Text(
+                                  "$paymentMethod",
+                                  textAlign: TextAlign.start,
+                                  style: TextStyle(fontSize: 15),
+                                ),
+                              ],
+                            )
                           ],
                         ),
+                        children: <Widget>[
+                          Container(
+                            padding:
+                                EdgeInsets.only(top: 10, left: 15, right: 15),
+                            child: buildPaymentRadioButtons(),
+                          ),
+                        ],
                       ),
                     ),
                   ),
                 ),
               ),
-              SizedBox(
-                height: 20,
-              ),
-              goButton(),
-            ],
-          ),
+            ),
+            SizedBox(
+              height: 20,
+            ),
+            goButton(),
+          ],
         ),
-
+      ),
     );
   }
+
   // Custom Radio Button Group for payment methods
   Widget buildPaymentRadioButtons() {
     return Column(
@@ -193,6 +191,7 @@ class _AddAmountPageState extends State<AddAmountPage> {
       ],
     );
   }
+
   Widget amountCard() {
     return Container(
       child: new Column(
@@ -241,6 +240,7 @@ class _AddAmountPageState extends State<AddAmountPage> {
       ),
     );
   }
+
   Widget goButton() {
     return InkWell(
       splashColor: Colors.transparent,
@@ -287,17 +287,26 @@ class _AddAmountPageState extends State<AddAmountPage> {
                 break;
 
               case 'visa_mastercard':
-
-                print("THIS IS AMMOUNT PAGE PAYMENT METHOD :${paymentMethod}");
-                String paymentKey = await getPaymentKey(context, _amount.toString());
-
-                _pay(paymentKey);
+                FlutterPaymob.instance.payWithCard(
+                  context: context,
+                  currency: "EGP",
+                  amount: int.parse(_amount).toDouble(),
+                  onPayment: (response) {
+                    print("Card Payment Success: ${response.success}");
+                    print("Message: ${response.message}");
+                    if (response.success) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(response.message ?? "Payment Successful")),
+                      );
+                    }
+                  },
+                );
                 break;
 
               case 'vodafon_cash':
-
                 print("THIS IS AMMOUNT PAGE PAYMENT METHOD :${paymentMethod}");
-                String vodafonCashUrl = await generateAcceptWalletlink(context, _amount.toString());
+                String vodafonCashUrl =
+                    await generateAcceptWalletlink(context, _amount.toString());
 
                 Navigator.push(
                   context,
@@ -308,15 +317,16 @@ class _AddAmountPageState extends State<AddAmountPage> {
                 break;
 
               case 'bank_installment':
-
                 print("THIS IS AMMOUNT PAGE PAYMENT METHOD :${paymentMethod}");
-                String paymentKey = await getPaymentKey(context, _amount.toString());
+                String paymentKey =
+                    await getPaymentKey(context, _amount.toString());
                 print("bank Payment");
                 Navigator.push(
                   context,
                   MaterialPageRoute(
                     builder: (context) => VodafonCashPage(
-                      url: "https://accept.paymob.com/api/acceptance/iframe/245713?token=$paymentKey/",
+                      url:
+                          "https://accept.paymob.com/api/acceptance/iframe/245713?token=$paymentKey/",
                     ),
                   ),
                 );
@@ -324,13 +334,16 @@ class _AddAmountPageState extends State<AddAmountPage> {
 
               default:
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(tr('invalid_payment_method'))), // Error message
+                  SnackBar(
+                      content:
+                          Text(tr('invalid_payment_method'))), // Error message
                 );
                 break;
             }
           } catch (e) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(tr('payment_error'))), // General error handling
+              SnackBar(
+                  content: Text(tr('payment_error'))), // General error handling
             );
           }
         }
@@ -339,13 +352,18 @@ class _AddAmountPageState extends State<AddAmountPage> {
     );
   }
 
-
-  static const platform = const MethodChannel('medmisr.flutter.accept/pay');
-  Future<void> _pay(paymentKey) async {
-    try {
-      await platform.invokeMethod('pay' , {"lang":Localizations.localeOf(context).languageCode ,"paymentKey":"$paymentKey"});
-    } on PlatformException catch (e) {
-    }
-  }
+  // static const platform = const MethodChannel('medmisr.flutter.accept/pay');
+  //
+  // Future<void> _pay(paymentKey) async {
+  //   try {
+  //     await platform.invokeMethod('pay', {
+  //       "lang": Localizations.localeOf(context).languageCode,
+  //       "paymentKey": "$paymentKey"
+  //     });
+  //   } on PlatformException catch (e) {
+  //     print('PlatformException: ${e.message}, Details: ${e.details}');
+  //   } catch (e) {
+  //     print('Unexpected error: $e');
+  //   }
+  // }
 }
-

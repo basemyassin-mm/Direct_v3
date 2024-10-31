@@ -1,4 +1,3 @@
-import 'package:directapp/UI/PaymentWebviewPage.dart';
 import 'package:directapp/UI/Prescription/CheckoutPage.dart';
 import 'package:directapp/UTILs/APIs.dart';
 import 'package:directapp/UTILs/CircleWidget.dart';
@@ -8,7 +7,7 @@ import 'package:directapp/UTILs/getAllLabServicesListModelAPI.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:geolocator/geolocator.dart';
+import 'package:flutter_paymob/flutter_paymob.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -610,7 +609,6 @@ Widget floatingActionWidget(BuildContext context, payAmount, paymentMethod,
         if (paymentMethod == "${'fawry'.tr()}") {
           String? refCode = await checkoutFawry(context, payAmount);
           // showFawryDialog(context , refCode );
-
           Navigator.push(
             context,
             MaterialPageRoute(
@@ -624,23 +622,44 @@ Widget floatingActionWidget(BuildContext context, payAmount, paymentMethod,
             ),
           );
         } else if (paymentMethod == "${'visa_mastercard'.tr()}") {
-          String paymentKey =
-              await getPaymentKey(context, payAmount.toString());
-          _pay(paymentKey);
+          // Ensure payAmount is parsed as double in case it has decimal points
+          getPaymentKey(context, payAmount.toString()).then((paymentKey) {
 
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => CheckoutPage(
-                grossPrice: grossPrice,
-                netPrice: payAmount,
-                type: type,
-                createClaimsList: createClaimsList,
-                message: "${'pay_with_visa_response'.tr()}",
-              ),
-            ),
-          );
-        } else {
+            FlutterPaymob.instance.payWithCard(
+              context: context,
+              currency: "EGP",
+              // Ensure payAmount is used as a double
+              amount: double.parse(payAmount.toString()),
+              onPayment: (response) {
+                if (response.success) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(response.message ?? "Payment Successful")),
+                  );
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => CheckoutPage(
+                        grossPrice: grossPrice,
+                        netPrice: payAmount.toString(),
+                        type: type,
+                        createClaimsList: createClaimsList,
+                        message: "${'pay_with_visa_response'.tr()}",
+                      ),
+                    ),
+                  );
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(response.message ?? "Payment Failed")),
+                  );
+                }
+              },
+            );
+          }).catchError((error) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text("Failed to get payment key: $error")),
+            );
+          });
+        }else {
           Navigator.push(
             context,
             MaterialPageRoute(

@@ -60,6 +60,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
+import 'package:flutter_paymob/flutter_paymob.dart';
 import 'package:provider/provider.dart';
 import 'UI/EditProfilePage.dart';
 import 'UI/PaymentWebviewPage.dart';
@@ -68,11 +69,18 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'UI/Prescription/PatientPendingApprovedPage.dart';
 import 'UI/ServicesCategoriesPages/HomeServicesPage.dart';
+import 'UI/payment/paymob_flutter.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await EasyLocalization.ensureInitialized();
   await Firebase.initializeApp();
+  FlutterPaymob.instance.initialize(
+    apiKey: "ZXlKaGJHY2lPaUpJVXpVeE1pSXNJblI1Y0NJNklrcFhWQ0o5LmV5SmpiR0Z6Y3lJNklrMWxjbU5vWVc1MElpd2ljSEp2Wm1sc1pWOXdheUk2TVRFME1qa3NJbTVoYldVaU9pSXhOek13TXpjd05EQTJMamc1TlRVeU1pSjkuZi1PWkVFOHVRdnBNR0hPcnlyQ1ZTN3gtcE5Lc3FucXplbEppc3A3emJSc2E4bmxoejJjOHg3UnQtYmU5VkY3TnJWYWdhSzB1MnJSelh5SXlSWVJuLVE=",
+    integrationID: 21786,
+    walletIntegrationId: 48257,
+    iFrameID: 245713,
+  );
   runApp(
     EasyLocalization(
       supportedLocales: [Locale('en', 'US'), Locale('ar', 'DZ')],
