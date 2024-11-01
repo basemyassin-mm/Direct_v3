@@ -58,6 +58,7 @@ dependencies:
   circular_menu: ^4.0.0
   easy_localization: ^3.0.7
   flutter_paymob: ^1.0.5
+  permission_handler: ^11.3.1
 
 
 

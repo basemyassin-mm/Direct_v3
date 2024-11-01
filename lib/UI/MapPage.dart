@@ -15,6 +15,7 @@ import 'package:flutter_speed_dial/flutter_speed_dial.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
 import 'package:http/http.dart' as http;
@@ -51,82 +52,95 @@ class MapSampleState extends State<MapPage> with TickerProviderStateMixin {
   bool? cameraMoved;
   bool? loading;
   bool? loadingList;
+  Future<void> checkLocationPermission() async {
+    PermissionStatus status = await Permission.location.status;
+    if (!status.isGranted) {
+      // Request permission if not already granted
+      status = await Permission.location.request();
+    }
 
+    if (status.isGranted) {
+      print("Location permission granted.");
+      isLocationOpen().then((value) {
+        if (value == false) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text("${tr("open_gps")}")));
+
+          showDialog(
+            context: context,
+            builder: (BuildContext context) {
+              return AlertDialog(
+                title: new Text("${tr('open_gps')}"),
+                actions: <Widget>[
+                  TextButton(
+                      onPressed: () {
+                        AppSettings.openAppSettings(
+                            type: AppSettingsType.location);
+                        Navigator.pop(context);
+                      },
+                      child: Text("${tr('confirm')}")),
+                  TextButton(
+                      onPressed: () {
+                        Navigator.pop(context);
+                        Navigator.pop(context);
+                      },
+                      child: Text("${tr('cancel')}"))
+                ],
+              );
+            },
+          );
+        } else {}
+      });
+      fetchProvidersCategory(context).then((response) {
+        print('Response: $response');
+
+        if (response != null && response.categories != null) {
+          providersCategoryList.addAll(response.categories!);
+          providersCategoryList.insert(
+              0,
+              Categories(
+                  name: NameProvider(ar: "", en: ""),
+                  id: providersCategoryList.length + 1,
+                  checked: false));
+        } else {
+          print('Response or categories is null');
+        }
+
+        setState(() {
+          loadingList = false;
+        });
+      }).catchError((error) {
+        print('Error fetching categories: $error');
+        setState(() {
+          loadingList = false;
+        });
+      });
+
+
+      getCurrentLocation().then((position) {
+        setState(() {
+          userLatLng = LatLng(position.latitude, position.longitude);
+          _Location = CameraPosition(
+            target: LatLng(position.latitude, position.longitude),
+            zoom: 13.4746,
+          );
+          fetchProviders(serviceId);
+        });
+      });
+      cameraMoved = false;
+    } else {
+      print("Location permission denied.");
+      // Handle the case when permission is denied (optional)
+    }
+  }
   @override
   void initState() {
+    super.initState();
     // TODO: implement initState
     loadingList = true;
     loading = true;
     panelController = new PanelController();
-
-    isLocationOpen().then((value) {
-      if (value == false) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text("${tr("open_gps")}")));
-
-        showDialog(
-          context: context,
-          builder: (BuildContext context) {
-            return AlertDialog(
-              title: new Text("${tr('open_gps')}"),
-              actions: <Widget>[
-                TextButton(
-                    onPressed: () {
-                      AppSettings.openAppSettings(
-                          type: AppSettingsType.location);
-                      Navigator.pop(context);
-                    },
-                    child: Text("${tr('confirm')}")),
-                TextButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-                      Navigator.pop(context);
-                    },
-                    child: Text("${tr('cancel')}"))
-              ],
-            );
-          },
-        );
-      } else {}
-    });
-    fetchProvidersCategory(context).then((response) {
-      print('Response: $response');
-
-      if (response != null && response.categories != null) {
-        providersCategoryList.addAll(response.categories!);
-        providersCategoryList.insert(
-            0,
-            Categories(
-                name: NameProvider(ar: "", en: ""),
-                id: providersCategoryList.length + 1,
-                checked: false));
-      } else {
-        print('Response or categories is null');
-      }
-
-      setState(() {
-        loadingList = false;
-      });
-    }).catchError((error) {
-      print('Error fetching categories: $error');
-      setState(() {
-        loadingList = false;
-      });
-    });
-
-
-    getCurrentLocation().then((position) {
-      setState(() {
-        userLatLng = LatLng(position.latitude, position.longitude);
-        _Location = CameraPosition(
-          target: LatLng(position.latitude, position.longitude),
-          zoom: 13.4746,
-        );
-        fetchProviders(serviceId);
-      });
-    });
-    cameraMoved = false;
-    super.initState();
+    checkLocationPermission();
   }
 
   @override

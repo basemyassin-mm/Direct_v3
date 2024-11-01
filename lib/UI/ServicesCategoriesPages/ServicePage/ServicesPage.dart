@@ -1,5 +1,4 @@
 import 'dart:async';
-
 import 'package:directapp/UI/ServicesCategoriesPages/DrugsPages/ChooseDrugsProviderFromMap.dart';
 import 'package:directapp/UI/ServicesCategoriesPages/ServicePage/ChooseServicesProviderFromMap.dart';
 import 'package:directapp/UTILs/APIs.dart';
@@ -8,7 +7,6 @@ import 'package:directapp/UTILs/MedicinePageModeAPI.dart';
 import 'package:directapp/UTILs/ProvidersFromServicesModelAPI.dart';
 import 'package:directapp/UTILs/getAllLabServicesListModelAPI.dart';
 import 'package:easy_listview_l7/easy_listview_l7.dart';
-
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -34,6 +32,7 @@ class _ServicesPageState extends State<ServicesPage> {
   String query = "";
   String _code = "";
   @override
+
   void initState() {
     // TODO: implement initState
 
@@ -52,6 +51,7 @@ class _ServicesPageState extends State<ServicesPage> {
 
     super.initState();
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -165,12 +165,9 @@ class _ServicesPageState extends State<ServicesPage> {
             ),
     );
   }
-
 //  Widget categoryCard(String id , String image , String categoryName , String itemCount , String price , bool checked){
 //    return
 //  }
-
-
   Widget headerBuilder   (context) {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -271,6 +268,7 @@ class _ServicesPageState extends State<ServicesPage> {
       ],
     );
   }
+
   Future getServices() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     getAllServices(context , nextPage).then((response){
@@ -286,14 +284,11 @@ class _ServicesPageState extends State<ServicesPage> {
     });
   }
 
-
   Future createUrl() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     var url = '${END_POINT_API}/claims/getAllServicesList?api_token=${prefs.get("api_token")}&per_page=10$query&category_id=9';
     return url;
   }
-
-
   //@Todo Create Textfield of card widget
   Widget codeCard(){
     return Container(
@@ -326,7 +321,6 @@ class _ServicesPageState extends State<ServicesPage> {
       ),
     );
   }
-
   //@Todo create go Button and check the internet and validations when clicked
   Widget goButton(){
     return InkWell(
