@@ -622,44 +622,67 @@ Widget floatingActionWidget(BuildContext context, payAmount, paymentMethod,
             ),
           );
         } else if (paymentMethod == "${'visa_mastercard'.tr()}") {
+          // Navigator.push(
+          //   context,
+          //   MaterialPageRoute(
+          //     builder: (context) => CheckoutPage(
+          //       grossPrice: grossPrice,
+          //       netPrice: payAmount.toString(),
+          //       type: type,
+          //       createClaimsList: createClaimsList,
+          //       message: "${'pay_with_visa_response'.tr()}",
+          //     ),
+          //   ),
+          // );
           // Ensure payAmount is parsed as double in case it has decimal points
-          getPaymentKey(context, payAmount.toString()).then((paymentKey) {
 
+          print(double.parse(payAmount.toString()));
+          getPaymentKey(context, payAmount.toString()).then((paymentKey) async {
             FlutterPaymob.instance.payWithCard(
               context: context,
               currency: "EGP",
+              paykey: paymentKey,
               // Ensure payAmount is used as a double
-              amount: double.parse(payAmount.toString()),
+              amount: double.parse(payAmount),
               onPayment: (response) {
-                if (response.success) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(response.message ?? "Payment Successful")),
-                  );
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => CheckoutPage(
-                        grossPrice: grossPrice,
-                        netPrice: payAmount.toString(),
-                        type: type,
-                        createClaimsList: createClaimsList,
-                        message: "${'pay_with_visa_response'.tr()}",
+                if (response.responseCode != -1) {
+                  print("success 1");
+                  print(response.responseCode);
+                  Future.delayed(Duration(seconds: 1), () {
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                        backgroundColor: Colors.green,
+                        content: Text("${'pay_with_visa_response'.tr()}",style: TextStyle(color: Colors.white),)));
+                    Navigator.of(context).pop(); // Close the iFrame
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => CheckoutPage(
+                          grossPrice: grossPrice,
+                          netPrice: payAmount.toString(),
+                          type: type,
+                          createClaimsList: createClaimsList,
+                          message: "${'pay_with_visa_response'.tr()}",
+                        ),
                       ),
-                    ),
-                  );
+                    );
+                  });
                 } else {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(response.message ?? "Payment Failed")),
-                  );
+                  print("else 2");
+                  print(response.responseCode);
+                  Future.delayed(Duration(seconds: 1), () {
+                    Navigator.of(context).pop(); // Close the iFrame
+                    ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(backgroundColor: Colors.red,content: Text("Failed Payment",style: TextStyle(color: Colors.white),),));
+                  });
                 }
               },
             );
           }).catchError((error) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text("Failed to get payment key: $error")),
-            );
+            ScaffoldMessenger.of(context)
+                .showSnackBar(SnackBar(content: Text(error)));
+            print(error);
           });
-        }else {
+        } else {
           Navigator.push(
             context,
             MaterialPageRoute(
@@ -773,8 +796,8 @@ Widget medicineWidget(
           children: <Widget>[
             RichText(
               text: TextSpan(
-                text:
-                    "${drugList[index].net ?? '0'} ", // Provide default value if null
+                text: "${drugList[index].net ?? '0'} ",
+                // Provide default value if null
                 style: TextStyle(
                     color: Colors.grey,
                     fontSize: 15,
@@ -934,8 +957,8 @@ Widget choose(
                 if ((imagesFromCamera.length + images.length) == 5) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text(
-                          'لا يمكنك أضافة أكثر من 5 صور'), // Direct Arabic string
+                      content: Text('لا يمكنك أضافة أكثر من 5 صور'),
+                      // Direct Arabic string
                       duration: Duration(seconds: 3),
                     ),
                   );

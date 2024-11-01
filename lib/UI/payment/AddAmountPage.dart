@@ -287,19 +287,25 @@ class _AddAmountPageState extends State<AddAmountPage> {
                 break;
 
               case 'visa_mastercard':
-                FlutterPaymob.instance.payWithCard(
+                FlutterPaymob.instance.payWithCard (
                   context: context,
                   currency: "EGP",
                   amount: int.parse(_amount).toDouble(),
                   onPayment: (response) {
                     print("Card Payment Success: ${response.success}");
                     print("Message: ${response.message}");
+                    print("transactionID: ${response.transactionID}");
+                    print("responseCode: ${response.responseCode}");
                     if (response.success) {
+                      print(response.message);
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(content: Text(response.message ?? "Payment Successful")),
                       );
                     }
-                  },
+                    else{
+                      print(response.message);
+                    }
+                  }, paykey: await getPaymentKey(context, _amount.toString()),
                 );
                 break;
 

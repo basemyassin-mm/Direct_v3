@@ -1,28 +1,24 @@
 import 'dart:convert';
-import 'package:directapp/UI/PaymentWebviewPage.dart';
-import 'package:directapp/UI/Prescription/CheckoutPage.dart';
+
 import 'package:directapp/UTILs/APIs.dart';
-import 'package:directapp/UTILs/CategoryModelAPI.dart';
 import 'package:directapp/UTILs/CommonWidget.dart';
 import 'package:directapp/UTILs/MedicinePageModeAPI.dart';
-import 'package:directapp/UTILs/PricedClaimCategoryWithProvidersModelAPI.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:url_launcher/url_launcher.dart' as UrlLauncher;
 
 class DrugsCheckoutPage extends StatefulWidget {
   final String? payAmount;
-  final String ?grossPrice;
+  final String? grossPrice;
   final List<DrugsData>? createClaimsDrugsList;
   final String? type;
 
   const DrugsCheckoutPage({
     Key? key,
-     this.payAmount,
-     this.grossPrice,
-     this.createClaimsDrugsList,
-     this.type,
+    this.payAmount,
+    this.grossPrice,
+    this.createClaimsDrugsList,
+    this.type,
   }) : super(key: key);
 
   @override
@@ -52,12 +48,7 @@ class _DrugsCheckoutPageState extends State<DrugsCheckoutPage> {
         backgroundColor: const Color.fromRGBO(240, 3, 20, 1.0),
       ),
       floatingActionButton: floatingActionWidget(
-          context,
-          widget.payAmount!,
-          paymentMethod,
-          widget.grossPrice!,
-          widget.createClaimsDrugsList!,
-          "drugs"),
+          context,  widget.payAmount!,  paymentMethod, widget.grossPrice!, widget.createClaimsDrugsList!, "drugs"),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       body: Container(
         decoration: BoxDecoration(
@@ -228,7 +219,7 @@ class _DrugsCheckoutPageState extends State<DrugsCheckoutPage> {
             cursorColor: Colors.red,
             decoration: InputDecoration(
                 border: InputBorder.none,
-                hintText:"${ tr('add_promocode')}",
+                hintText: "${tr('add_promocode')}",
                 counterText: ""),
           ),
         ),
@@ -251,7 +242,7 @@ class _DrugsCheckoutPageState extends State<DrugsCheckoutPage> {
           ),
           child: Center(
             child: Text(
-             "${ tr('redeem')}",
+              "${tr('redeem')}",
               style: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.bold,
@@ -311,6 +302,4 @@ class _DrugsCheckoutPageState extends State<DrugsCheckoutPage> {
           : "${tr('fawry')}";
     });
   }
-
-
 }

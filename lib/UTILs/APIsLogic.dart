@@ -71,6 +71,7 @@ void networkState(BuildContext context, _phone, _password, String firebaseUserTo
   EasyLoading.show(status: tr('loading'));
   loginEndPoint(context, _phone, _password, firebaseUserToken).then((response) async {
     if (response.statusCode.toString().contains("200") == true) {
+      print("this is net api :${response.body}");
       await getDataFromShredPref(response);
       EasyLoading.dismiss();
       Navigator.pushReplacement(

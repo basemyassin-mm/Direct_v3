@@ -55,6 +55,7 @@ Future<http.Response> loginEndPoint(BuildContext context, String _mobile,
     },
     headers: {"Content-Language": Localizations.localeOf(context).languageCode},
   );
+  print("this is login api token ${response.body}");
   print(url);
   return response;
 }
@@ -97,7 +98,8 @@ Future<String> getPaymentKey(BuildContext context, String amount) async {
   if (response.statusCode == 200) {
     // Hide the loading dialog once the response is received
     Navigator.pop(context);
-    print("This is response body get payment key : ${json.decode(response.body)}");
+    print(
+        "This is response body get payment key : ${json.decode(response.body)}");
     // If server returns an OK response, parse the JSON and return the token.
     return json.decode(response.body)['token'];
   } else if (response.statusCode.toString().contains("401")) {
@@ -148,8 +150,6 @@ Future<String> generateAcceptWalletlink(
     body: {'amount': amount, 'api_token': prefs.get("api_token")},
     headers: {"Content-Language": Localizations.localeOf(context).languageCode},
   );
-
-
 
   if (response.statusCode == 200) {
     // Hide the loading dialog once the response is received
@@ -324,6 +324,7 @@ Future<http.Response?> infoEndPoint(
       },
     );
 
+    print("this is infoEndPoint :");
     // Print the URL and return the response
     print(url);
     return response;
@@ -359,6 +360,8 @@ Future<http.Response?> patientTransactionsHistoryEndPoint(
       },
     );
 
+    print("this is patientTransactionsHistoryEndPoint :");
+    print(response.body);
     // Return the response if successful
     return response;
   } catch (error) {
@@ -389,6 +392,8 @@ Future updatePatientImageEndPoint(String _api_token, List<List<int>> imageData,
   request.files.addAll(MLP);
   var response = await request.send();
   print(response.statusCode);
+  print("this is updatePatientImageEndPoint :");
+  print(response);
   return response;
 }
 
@@ -430,6 +435,9 @@ Future uploadClaimResults(
   request.files.addAll(MLP);
   var response = await request.send();
   print(response.statusCode);
+
+  print("this is uploadClaimResults :");
+  print(response);
   return response;
 }
 
@@ -456,6 +464,8 @@ Future createSubmitClaimEndPoint(
   request.files.addAll(MLP);
   var response = await request.send();
   print(response.statusCode);
+  print("this is createSubmitClaimEndPoint :");
+  print(response);
   return response;
 }
 
@@ -552,6 +562,9 @@ Future<FinancialModelAPI?> fetchTransactions(BuildContext context) async {
     print(response.statusCode); // Log the response status code
 
     if (response.statusCode == 200) {
+      print("this is fetchTransactions :");
+      print(response);
+      print(FinancialModelAPI.fromJson(json.decode(response.body)));
       // If server returns an OK response, parse the JSON.
       return FinancialModelAPI.fromJson(json.decode(response.body));
     } else if (response.statusCode == 401) {
@@ -635,17 +648,17 @@ Future<EgyptGovernoratesModelAPI?> fetchCities(
   }
 }
 
-Future<ProviderCategoriesModelAPI> fetchProvidersCategory(BuildContext context) async {
+Future<ProviderCategoriesModelAPI> fetchProvidersCategory(
+    BuildContext context) async {
   var url = Uri.parse('${END_POINT_API}/network/getProviderCategories');
   var response = await http.get(
     url,
   );
 
-
   if (response.statusCode == 200) {
     // If server returns an OK response, parse the JSON.
     return ProviderCategoriesModelAPI.fromJson(json.decode(response.body));
-  }else if(response.statusCode.toString().contains("401") == true){
+  } else if (response.statusCode.toString().contains("401") == true) {
     logoutWhenHasMultiLogin(context);
   } else {
     // If that response was not OK, throw an error.
@@ -654,7 +667,6 @@ Future<ProviderCategoriesModelAPI> fetchProvidersCategory(BuildContext context) 
   }
   return null!;
 }
-
 
 Future<NetworkModelAPI?> fetchNetwork(String _url, BuildContext context) async {
   // Construct the URL and convert to Uri
@@ -2230,64 +2242,40 @@ Future<GetAllLabServicesList> getAllServices(
 
 Future<CreateClaimFromDrugsListModelAPI> createClaimFromDrugsList(
     BuildContext context, List<DrugsData> listItems) async {
-  try {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    var apiToken = prefs.getString("api_token");
+  SharedPreferences prefs = await SharedPreferences.getInstance();
 
-    if (apiToken == null) {
-      throw Exception("API token is missing");
-    }
-
-    var url =
-        '$END_POINT_API/store/createClaimFromDrugsList?api_token=$apiToken';
-
-    // Construct URL with drug list items
-    for (int item = 0; item < listItems.length; item++) {
-      url +=
-          "&items[${listItems[item].id.toString()}][calculated_quantity_pack]=0"
-          "&items[${listItems[item].id.toString()}][calculated_quantity_box]=${listItems[item].box.toString()}";
-    }
-
-    print(url);
-
-    var response = await http.get(Uri.parse(url), headers: {
-      "Content-Language": Localizations.localeOf(context).languageCode
-    });
-
-    print(response.body);
-
-    if (response.statusCode == 200) {
-      // Parse and return response if successful
-      return CreateClaimFromDrugsListModelAPI.fromJson(
-          json.decode(response.body));
-    } else if (response.statusCode == 401) {
-      // Handle 401 unauthorized status
-      logoutWhenHasMultiLogin(context);
-      throw Exception('Unauthorized: Logged out');
-    } else {
-      // Handle other errors and provide feedback
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(tr('error')),
-          duration: Duration(seconds: 2),
-          backgroundColor: Colors.red,
-        ),
-      );
-      Navigator.pop(context);
-      throw Exception('Failed to load data');
-    }
-  } catch (e) {
-    // Generic error handling
-    print("Error: $e");
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(tr('error')),
-        duration: Duration(seconds: 2),
-        backgroundColor: Colors.red,
-      ),
-    );
-    throw Exception('An error occurred: $e');
+  // ProgressDialog dialog = new ProgressDialog(context, ProgressDialogType.Normal);
+  var url =
+      '$END_POINT_API/store/createClaimFromDrugsList?api_token=${prefs.get("api_token")}';
+  for (int item = 0; item < listItems.length; item++) {
+    url +=
+        "&items[${listItems[item].id.toString()}][calculated_quantity_pack]=0&items[${listItems[item].id.toString()}][calculated_quantity_box]=${listItems[item].box.toString()}";
   }
+  print(url);
+  var response = await http.get(Uri.parse(url), headers: {
+    "Content-Language": Localizations.localeOf(context).languageCode
+  });
+  print(response.body);
+
+  if (response.statusCode == 200) {
+    // If server returns an OK response, parse the JSON.
+    //  dialog.hide();
+    print(
+        CreateClaimFromDrugsListModelAPI.fromJson(json.decode(response.body)));
+    return CreateClaimFromDrugsListModelAPI.fromJson(
+        json.decode(response.body));
+  } else if (response.statusCode.toString().contains("401") == true) {
+    //   dialog.hide();
+    logoutWhenHasMultiLogin(context);
+  } else {
+    //  dialog.hide();
+    // If that response was not OK, throw an error.
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text("${tr('error')}")));
+    Navigator.pop(context);
+    throw Exception('Failed to load post');
+  }
+  return json.decode(response.body);
 }
 
 Future<CreateClaimFromDrugsListModelAPI> createClaimFromServicesList(
