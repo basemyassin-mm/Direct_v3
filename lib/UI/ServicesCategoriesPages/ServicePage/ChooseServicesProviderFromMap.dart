@@ -52,15 +52,14 @@ class ChooseServicesProviderFromMapState
   List<Categories> providersCategoryList = [];
   int _current = 0;
   List<ProvidersFromTypeModelAPI>? providersList;
-
+  bool? cameraMoved;
   LatLng? userLatLang;
   Set<Marker> markers = {};
   Completer<GoogleMapController> _controller = Completer();
-
+  LatLng? currentCameraPosition;
   bool? loading;
   bool? loadingProvider;
   String openGPS = "";
-
   bool? noProviders;
   @override
   void dispose() {
@@ -108,9 +107,11 @@ class ChooseServicesProviderFromMapState
     });
 
     getCurrentLocation().then((position) {
+      print("This is Position : $position");
       getProvidersFromServicesOnMapPage(context, widget.type!, widget.items!,
               position.longitude, position.latitude)
           .then((response) {
+            print("this is in init gerProviders");
         setState(() {
           if (response.providers!.length == 0) {
             noProviders = true;
@@ -120,17 +121,18 @@ class ChooseServicesProviderFromMapState
             loadingProvider = false;
 
             userLatLang = LatLng(
-                double.parse(providersList![0].providers![0].lat!),
-                double.parse(providersList![0].providers![0].lang!));
+                double.parse(providersList![0].providers![0].lat!.trim()),
+                double.parse(providersList![0].providers![0].lang!.trim()));
             _Location = CameraPosition(
-              target: LatLng(double.parse(providersList![0].providers![0].lat!),
-                  double.parse(providersList![0].providers![0].lang!)),
+              target: LatLng(double.parse(providersList![0].providers![0].lat!.trim()),
+                  double.parse(providersList![0].providers![0].lang!.trim())),
               zoom: 13.4746,
             );
             fetchProviders(serviceId);
           }
         });
       });
+      cameraMoved = false;
     });
     super.initState();
   }
@@ -160,65 +162,66 @@ class ChooseServicesProviderFromMapState
                 left: 0,
                 right: 0,
                 child: Center(
-                  child: SearchMapPlaceWidget(
-                    apiKey: "${Constant.GOOGLE_MAPS_APIS_KEY}",
-                    language: 'ar',
-                    placeholder: "${tr('search')}",
-                    iconColor: Colors.red,
-                    onSelected: (Place place) async {
-                      final geolocation = await place.geolocation;
-                      FocusScope.of(context).requestFocus(new FocusNode());
-
-                      setState(() {
-                        loadingProvider = true;
-                        loading = true;
-                        markers.clear();
-                        providersList!.clear();
-                        userLatLang = geolocation.coordinates;
-                        getProvidersFromServicesOnMapPage(
-                                context,
-                                widget.type!,
-                                widget.items!,
-                                userLatLang!.longitude,
-                                userLatLang!.latitude)
-                            .then((response) {
-                          setState(() {
-                            if (response.providers!.length == 0) {
-                              noProviders = true;
-                              loadingProvider = false;
-                              loading = false;
-                            } else {
-                              noProviders = false;
-                              providersList!.add(response);
-                              loadingProvider = false;
-
-                              userLatLang = LatLng(
-                                  double.parse(
-                                      providersList![0].providers![0].lat!),
-                                  double.parse(
-                                      providersList![0].providers![0].lang!));
-                              _Location = CameraPosition(
-                                target: LatLng(
-                                    double.parse(
-                                        providersList![0].providers![0].lat!),
-                                    double.parse(
-                                        providersList![0].providers![0].lang!)),
-                                zoom: 13.4746,
-                              );
-                              fetchProviders(serviceId);
-                            }
-                          });
-                        });
-                      });
-
-                      final GoogleMapController controller =
-                          await _controller.future;
-                      final CameraPosition _userLocation =
-                          CameraPosition(target: userLatLang!, zoom: 13.4746);
-                      controller.animateCamera(
-                          CameraUpdate.newCameraPosition(_userLocation));
-                    },
-                  ),
+                  child: allowCameraMoved(),
+                  // SearchMapPlaceWidget(
+                  //   apiKey: "${Constant.GOOGLE_MAPS_APIS_KEY}",
+                  //   language: 'ar',
+                  //   placeholder: "${tr('search')}",
+                  //   iconColor: Colors.red,
+                  //   onSelected: (Place place) async {
+                  //     final geolocation = await place.geolocation;
+                  //     FocusScope.of(context).requestFocus(new FocusNode());
+                  //
+                  //     setState(() {
+                  //       loadingProvider = true;
+                  //       loading = true;
+                  //       markers.clear();
+                  //       providersList!.clear();
+                  //       userLatLang = geolocation.coordinates;
+                  //       getProvidersFromServicesOnMapPage(
+                  //               context,
+                  //               widget.type!,
+                  //               widget.items!,
+                  //               userLatLang!.longitude,
+                  //               userLatLang!.latitude)
+                  //           .then((response) {
+                  //         setState(() {
+                  //           if (response.providers!.length == 0) {
+                  //             noProviders = true;
+                  //             loadingProvider = false;
+                  //             loading = false;
+                  //           } else {
+                  //             noProviders = false;
+                  //             providersList!.add(response);
+                  //             loadingProvider = false;
+                  //
+                  //             userLatLang = LatLng(
+                  //                 double.parse(
+                  //                     providersList![0].providers![0].lat!),
+                  //                 double.parse(
+                  //                     providersList![0].providers![0].lang!));
+                  //             _Location = CameraPosition(
+                  //               target: LatLng(
+                  //                   double.parse(
+                  //                       providersList![0].providers![0].lat!),
+                  //                   double.parse(
+                  //                       providersList![0].providers![0].lang!)),
+                  //               zoom: 13.4746,
+                  //             );
+                  //             fetchProviders(serviceId);
+                  //           }
+                  //         });
+                  //       });
+                  //     });
+                  //
+                  //     final GoogleMapController controller =
+                  //         await _controller.future;
+                  //     final CameraPosition _userLocation =
+                  //         CameraPosition(target: userLatLang!, zoom: 13.4746);
+                  //     controller.animateCamera(
+                  //         CameraUpdate.newCameraPosition(_userLocation));
+                  //   },
+                  // ),
                 ),
               ),
             ],
@@ -228,122 +231,169 @@ class ChooseServicesProviderFromMapState
 
   Widget mapWidget() {
     if (_Location != null) {
+      // Add user marker
+      markers.add(
+        Marker(
+          markerId: const MarkerId("user_marker"),
+          visible: true,
+          position: userLatLang!,
+          icon: cameraMoved!
+              ? BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueBlue)
+              : BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed),
+          zIndex: 1,
+          draggable: false,
+          alpha: cameraMoved == true ? 0.0 : 1.0,
+          onDragEnd: (position) {
+
+            setState(() {
+              print("This is Drag End : $userLatLang");
+              userLatLang = LatLng(position.latitude, position.longitude);
+              fetchProviders(serviceId);
+            });
+          },
+        ),
+      );
+
       return Stack(
         children: <Widget>[
           GoogleMap(
             mapType: MapType.normal,
             initialCameraPosition: _Location!,
             markers: markers,
-            myLocationEnabled: true,
-            myLocationButtonEnabled: false,
             zoomGesturesEnabled: true,
-            mapToolbarEnabled: true,
+            mapToolbarEnabled: false,
+            onCameraMove: (CameraPosition position) {
+              if (cameraMoved!) {
+                setState(() {
+                  currentCameraPosition = position.target;
+                  userLatLang = position.target;
+                });
+              }
+            },
             onMapCreated: (GoogleMapController controller) {
               _controller.complete(controller);
             },
+            circles: cameraMoved!
+                ? Set.of([Circle(circleId: const CircleId("camera_circle"))])
+                : Set.of([
+              Circle(
+                circleId: const CircleId("user_circle"),
+                radius: 2000,
+                visible: true,
+                fillColor: const Color.fromRGBO(240, 3, 20, 1.0)
+                    .withOpacity(0.1),
+                strokeWidth: 1,
+                strokeColor: const Color.fromRGBO(240, 3, 20, 1.0),
+                center: userLatLang!,
+              ),
+            ]),
           ),
+          if (cameraMoved!)
+            Center(
+              child: Image.asset('assets/pin.png'),
+            ),
           Positioned(
             bottom: 25,
             right: 0,
             left: 0,
             child: noProviders!
                 ? Card(
-                    child: Container(
-                      padding: EdgeInsets.all(15),
-                      child: Center(
-                        child: Text("${tr('no_providers')}"),
-                      ),
-                    ),
-                    margin: EdgeInsets.all(20),
-                  )
+              child: Container(
+                padding: EdgeInsets.all(15),
+                child: Center(
+                  child: Text("${tr('no_providers')}"),
+                ),
+              ),
+              margin: EdgeInsets.all(20),
+            )
                 : loadingProvider!
-                    ? Container(
-                        width: 100,
-                        height: 100,
-                        child: Center(
-                          child: CircularProgressIndicator(),
+                ? Container(
+              width: 100,
+              height: 100,
+              child: Center(
+                child: CircularProgressIndicator(),
+              ),
+            )
+                : CarouselSlider(
+              options: CarouselOptions(
+                height: MediaQuery.of(context).size.height / 5,
+                initialPage: _current,
+                scrollPhysics: BouncingScrollPhysics(),
+                enlargeCenterPage: true,
+                autoPlay: false,
+                reverse: true,
+                enableInfiniteScroll: false,
+                aspectRatio: 15.0,
+                scrollDirection: Axis.horizontal,
+                onPageChanged: (index, reason) async {
+                  setState(() {
+                    _current = index;
+                    final selectedProvider = providersList![0].providers![_current];
+                    _Location = CameraPosition(
+                      target: LatLng(
+                        double.parse(
+                          selectedProvider
+                              .lat!
+                              .replaceAll(',', ''),
                         ),
-                      )
-                    : CarouselSlider(
-                        options: CarouselOptions(
-                          height: MediaQuery.of(context).size.height / 5,
-                          initialPage: 0,
-                          scrollPhysics: BouncingScrollPhysics(),
-                          enlargeCenterPage: true,
-                          autoPlay: false,
-                          reverse: true,
-                          enableInfiniteScroll: false,
-                          aspectRatio: 15.0,
-                          scrollDirection: Axis.horizontal,
-                          onPageChanged: (index, reason) async {
-                            setState(() {
-                              _current = index;
-                              _Location = CameraPosition(
-                                target: LatLng(
-                                  double.parse(
-                                    providersList![0]
-                                        .providers![_current]
-                                        .lat!
-                                        .replaceAll(',', ''),
-                                  ),
-                                  double.parse(
-                                    providersList![0]
-                                        .providers![_current]
-                                        .lang!
-                                        .replaceAll(',', ''),
-                                  ),
-                                ),
-                                zoom: 18.4746,
-                              );
-                            });
-                            final GoogleMapController controller =
-                                await _controller.future;
-                            controller.animateCamera(
-                                CameraUpdate.newCameraPosition(_Location!));
-                          },
+                        double.parse(
+                          selectedProvider
+                              .lang!
+                              .replaceAll(',', ''),
                         ),
-                        items: providersList![0].providers!.map((provider) {
-                          return Builder(
-                            builder: (BuildContext context) {
-                              return Container(
-                                width: MediaQuery.of(context).size.width,
-                                height:
-                                    MediaQuery.of(context).size.height / 4.5,
-                                child: InkWell(
-                                    onTap: () {
-                                      Navigator.pop(context);
-                                      Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (context) =>
-                                              EditingServicesPage(
-                                            items: widget.items!,
-                                            claimId: widget.claimId!,
-                                            type: widget.type!,
-                                            userLocation: userLatLang!,
-                                            providerId: provider.id.toString(),
-                                          ),
-                                        ),
-                                      );
-                                    },
-                                    child: providerFromMapCardWidget(
-                                        context,
-                                        provider,
-                                        widget,
-                                        "$DOMAIN_URL/fontawsomepng/flask_64_64.png")),
-                              );
-                            },
-                          );
-                        }).toList(),
                       ),
+                      zoom: 18.4746,
+                    );
+                  });
+                  final GoogleMapController controller =
+                  await _controller.future;
+                  controller.animateCamera(
+                      CameraUpdate.newCameraPosition(_Location!));
+                },
+              ),
+              items: providersList![0].providers!.map((provider) {
+                return Builder(
+                  builder: (BuildContext context) {
+                    return Container(
+                      width: MediaQuery.of(context).size.width,
+                      height: MediaQuery.of(context).size.height / 4.5,
+                      child: InkWell(
+                        onTap: () {
+                          Navigator.pop(context);
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  EditingServicesPage(
+                                    items: widget.items!,
+                                    claimId: widget.claimId,
+                                    type: widget.type!,
+                                    userLocation: userLatLang!,
+                                    providerId: provider.id.toString(),
+                                  ),
+                            ),
+                          );
+                        },
+                        child: providerFromMapCardWidget(
+                          context,
+                          provider,
+                          widget,
+                          "$DOMAIN_URL/fontawsomepng/flask_64_64.png",
+                        ),
+                      ),
+                    );
+                  },
+                );
+              }).toList(),
+            ),
           ),
-          loading == true
-              ? Positioned(
-                  top: 180,
-                  left: 0,
-                  right: 0,
-                  child: Center(child: CircularProgressIndicator()))
-              : Container(),
+          if (loading!)
+            Positioned(
+              top: 180,
+              left: 0,
+              right: 0,
+              child: Center(child: CircularProgressIndicator()),
+            ),
         ],
       );
     } else {
@@ -355,72 +405,137 @@ class ChooseServicesProviderFromMapState
             noProviders!
                 ? Text("${tr('no_providers')}")
                 : SpinKitFadingCircle(
-                    color: Color.fromRGBO(240, 3, 20, 1.0),
-                    size: 50.0,
-                  ),
-            SizedBox(
-              height: 15,
+              color: Color.fromRGBO(240, 3, 20, 1.0),
+              size: 50.0,
             ),
-            // Text("${AppLocalizations.of(context).tr('open_gps')}" , style: TextStyle(fontSize: 14),)
+            SizedBox(height: 15),
           ],
         ),
       );
     }
   }
 
+
+  Widget allowCameraMoved() {
+    return Container(
+      child: cameraMoved == true
+          ? FloatingActionButton(
+              backgroundColor: Colors.red,
+              onPressed: () {
+                setState(() {
+                  if (cameraMoved == true) {
+                    getProvidersFromServicesOnMapPage(context, widget.type!, widget.items!,
+                        currentCameraPosition!.longitude, currentCameraPosition!.latitude)
+                        .then((response) {
+                      print("this is in allow camera move gerProviders");
+                      setState(() {
+                        if (response.providers!.length == 0) {
+                          noProviders = true;
+                        } else {
+                          noProviders = false;
+                          providersList!.clear(); // Clear previous providers
+                          providersList!.add(response);
+                          _current = 0; // Reset carousel index
+                          loadingProvider = false;
+                          userLatLang = currentCameraPosition;
+                          _Location = CameraPosition(
+                            target: userLatLang!,
+                            zoom: 13.4746,
+                          );
+                          fetchProviders(serviceId);
+                        }
+                      });
+                    });
+
+
+                  }
+                  cameraMoved = false;
+                });
+              },
+              tooltip: "تأكيد الموقع",
+              heroTag: "pin",
+              child: Icon(
+                Icons.done,
+                size: 35,
+                color: Colors.white,
+              ),
+            )
+          : FloatingActionButton(
+              backgroundColor: Colors.red,
+              onPressed: () {
+                setState(() {
+                  cameraMoved = true;
+                  markers.clear();
+                });
+              },
+              tooltip: "التحريك علي الخريطة",
+              heroTag: "pin",
+              child: Icon(
+                Icons.edit_location,
+                size: 30,
+                color: Colors.white,
+              ),
+            ),
+    );
+  }
+
   //@TODO fetching nearby Providers
   Future<void> fetchProviders(String serviceId) async {
     setState(() {
       loading = true;
+      markers.clear(); // Clear old markers
     });
 
-    if (providersList![0].providers!.length == 0) {
+    print("Fetching providers at new camera position: ${currentCameraPosition?.latitude}, ${currentCameraPosition?.longitude}");
+
+    if (providersList == null || providersList!.isEmpty || providersList![0].providers!.isEmpty) {
       setState(() {
         loading = false;
       });
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text("${tr('no_providers')}")));
-    } else {
-      for (int i = 0; i < providersList![0].providers!.length; i++) {
-        convertPngToMapMarker("$DOMAIN_URL/fontawsomepng/flask_64_64.png")
-            .then((res) {
-          setState(() {
-            markers.add(Marker(
-              markerId: MarkerId("${providersList![0].providers![i].id}"),
-              visible: true,
-              position: LatLng(
-                double.parse(providersList![0].providers![i].lat!.replaceAll(',', '')),
-                double.parse(providersList![0].providers![i].lang!.replaceAll(',', '')),
-              ),
-              icon: BitmapDescriptor.fromBytes(res.buffer.asUint8List()),
-              //   icon: BitmapDescriptor.defaultMarkerWithHue(60.0),
+      return;
+    }
 
-              infoWindow: InfoWindow(
-                title: providersList![0].providers![i].name,
-                onTap: () {
-                  Navigator.pop(context);
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => EditingServicesPage(
-                        items: widget.items,
-                        claimId: widget.claimId,
-                        type: widget.type,
-                        providerId:
-                            providersList![0].providers![i].id.toString(),
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ));
-          });
-        });
-      }
+    for (var provider in providersList![0].providers!) {
+      final providerLat = double.parse(provider.lat!.replaceAll(',', ''));
+      final providerLng = double.parse(provider.lang!.replaceAll(',', ''));
+
+      final markerIcon = await convertPngToMapMarker("$DOMAIN_URL/fontawsomepng/flask_64_64.png");
 
       setState(() {
-        loading = false;
+        markers.add(
+          Marker(
+            markerId: MarkerId(provider.id.toString()),
+            position: LatLng(providerLat, providerLng),
+            icon: BitmapDescriptor.fromBytes(markerIcon.buffer.asUint8List()),
+            visible: true,
+            infoWindow: InfoWindow(
+              title: provider.name,
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => EditingServicesPage(
+                      items: widget.items,
+                      claimId: widget.claimId,
+                      type: widget.type,
+                      providerId: provider.id.toString(),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        );
       });
     }
+
+    setState(() {
+      loading = false;
+    });
   }
+
+
 }

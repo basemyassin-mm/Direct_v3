@@ -651,7 +651,10 @@ Widget floatingActionWidget(BuildContext context, payAmount, paymentMethod,
                   Future.delayed(Duration(seconds: 1), () {
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                         backgroundColor: Colors.green,
-                        content: Text("${'pay_with_visa_response'.tr()}",style: TextStyle(color: Colors.white),)));
+                        content: Text(
+                          "${'pay_with_visa_response'.tr()}",
+                          style: TextStyle(color: Colors.white),
+                        )));
                     Navigator.of(context).pop(); // Close the iFrame
                     Navigator.push(
                       context,
@@ -671,8 +674,13 @@ Widget floatingActionWidget(BuildContext context, payAmount, paymentMethod,
                   print(response.responseCode);
                   Future.delayed(Duration(seconds: 1), () {
                     Navigator.of(context).pop(); // Close the iFrame
-                    ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(backgroundColor: Colors.red,content: Text("Failed Payment",style: TextStyle(color: Colors.white),),));
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                      backgroundColor: Colors.red,
+                      content: Text(
+                        "Failed Payment",
+                        style: TextStyle(color: Colors.white),
+                      ),
+                    ));
                   });
                 }
               },
@@ -691,7 +699,7 @@ Widget floatingActionWidget(BuildContext context, payAmount, paymentMethod,
                 netPrice: payAmount,
                 type: type,
                 createClaimsList: createClaimsList,
-                message: "",
+                message: "${'pay_with_visa_response'.tr()}",
               ),
             ),
           );
