@@ -30,6 +30,7 @@ Future<dynamic> _myBackgroundMessageHandler(RemoteMessage message) async {
 class HomePage extends StatefulWidget {
   HomePage({Key? key, this.api_token}) : super(key: key);
   final String? api_token;
+
   @override
   _HomePageState createState() => _HomePageState();
 }
@@ -42,12 +43,18 @@ class _HomePageState extends State<HomePage> {
 
   List<XFile> images = [];
   String? _error;
-  String ?image ;
-  String ?fawry_store_card ;
-  String ?name ;
-  String ?code ;
-  String ?balance ;
-  String ?_promoCode ;
+  String? image;
+
+  String? fawry_store_card;
+
+  String? name;
+
+  String? code;
+
+  String? balance;
+
+  String? _promoCode;
+
   bool loading = true;
   bool noConnection = false;
   String firebaseUserToken = "";
@@ -171,12 +178,14 @@ class _HomePageState extends State<HomePage> {
         }
       });
     });
+    setState(() {
+      getInfo(firebaseUserToken);
+    });
   }
 
   @override
   void dispose() {
     // TODO: implement dispose
-
     super.dispose();
   }
 
@@ -220,7 +229,6 @@ class _HomePageState extends State<HomePage> {
               },
             ),
           ),
-
         ],
       ),
       body: noConnection == true
@@ -235,97 +243,121 @@ class _HomePageState extends State<HomePage> {
                     backgroundColor: Colors.white,
                   ),
                 )
-              : Container(
-                  child: SingleChildScrollView(
-                    physics: NeverScrollableScrollPhysics(),
-                    child: Column(
-                      children: <Widget>[
-                        Stack(
-                          children: <Widget>[
-                            Container(
-                              padding: EdgeInsets.only(
-                                  bottom:
-                                      MediaQuery.of(context).size.height / 9,
-                                  top: 20),
-                              decoration: BoxDecoration(
-                                color: Color.fromRGBO(250, 0, 0, 1.0),
-                              ),
-                              child: Center(
-                                  child: headerInfoCard(
-                                      image!, name!, code!, balance!),),
-                            ),
-                            Padding(
-                              padding: EdgeInsets.only(
-                                  top:
-                                      MediaQuery.of(context).size.height / 3.5),
-                              child: Container(
-                                  padding: EdgeInsets.only(
-                                      left: 15,
-                                      right: 15,
-                                      top: MediaQuery.of(context).size.height /
-                                          5.5,
-                                      bottom:
-                                          MediaQuery.of(context).size.height /
-                                              4),
-                                  decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.only(
-                                          topLeft: Radius.circular(15),
-                                          topRight: Radius.circular(15)),
-                                      color:
-                                          Color.fromRGBO(247, 247, 247, 1.0)),
-                                  child: serviceCard(cardsList)),
-                            ),
-                            Padding(
-                              padding: EdgeInsets.only(
-                                  top: MediaQuery.of(context).size.height / 5),
-                              child: threeItems(),
-                            ),
-                            Padding(
-                                padding: EdgeInsets.only(
-                                    top: MediaQuery.of(context).size.height /
-                                        2.5,
-                                    left: 20,
-                                    right: 20),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    FloatingActionButton.extended(
-                                      key: Key("key2"),
-                                      heroTag: "key2",
-                                      onPressed: () {
-                                        Navigator.push(
-                                          context,
-                                          new MaterialPageRoute(
-                                            builder: (context) => new DeliveryPage(
-                                              title: tr('delivery'),
+              : RefreshIndicator(
+
+                  onRefresh: () async {
+                    // Call getInfo with the token on refresh
+                    await getInfo(firebaseUserToken);
+                  },
+                  child: ListView(
+                    children: [
+                      Container(
+                        child: SingleChildScrollView(
+                          physics: NeverScrollableScrollPhysics(),
+                          child: Column(
+                            children: <Widget>[
+                              Stack(
+                                children: <Widget>[
+                                  Container(
+                                    padding: EdgeInsets.only(
+                                        bottom:
+                                            MediaQuery.of(context).size.height /
+                                                9,
+                                        top: 20),
+                                    decoration: BoxDecoration(
+                                      color: Color.fromRGBO(250, 0, 0, 1.0),
+                                    ),
+                                    child: Center(
+                                      child: headerInfoCard(
+                                          image!, name!, code!, balance!),
+                                    ),
+                                  ),
+                                  Padding(
+                                    padding: EdgeInsets.only(
+                                        top:
+                                            MediaQuery.of(context).size.height /
+                                                3.5),
+                                    child: Container(
+                                        padding: EdgeInsets.only(
+                                            left: 15,
+                                            right: 15,
+                                            top: MediaQuery.of(context)
+                                                    .size
+                                                    .height /
+                                                5.5,
+                                            bottom: MediaQuery.of(context)
+                                                    .size
+                                                    .height /
+                                                4),
+                                        decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.only(
+                                                topLeft: Radius.circular(15),
+                                                topRight: Radius.circular(15)),
+                                            color: Color.fromRGBO(
+                                                247, 247, 247, 1.0)),
+                                        child: serviceCard(cardsList)),
+                                  ),
+                                  Padding(
+                                    padding: EdgeInsets.only(
+                                        top:
+                                            MediaQuery.of(context).size.height /
+                                                5),
+                                    child: threeItems(),
+                                  ),
+                                  Padding(
+                                    padding: EdgeInsets.only(
+                                        top:
+                                            MediaQuery.of(context).size.height /
+                                                2.5,
+                                        left: 20,
+                                        right: 20),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        FloatingActionButton.extended(
+                                          key: Key("key2"),
+                                          heroTag: "key2",
+                                          onPressed: () {
+                                            Navigator.push(
+                                              context,
+                                              new MaterialPageRoute(
+                                                builder: (context) =>
+                                                    new DeliveryPage(
+                                                  title: tr('delivery'),
+                                                ),
+                                              ),
+                                            );
+                                          },
+                                          elevation: 2,
+                                          label: Text(
+                                            tr('delivery'),
+                                            style: TextStyle(
+                                              color: Color.fromRGBO(
+                                                  240, 3, 20, 1.0),
+                                              fontWeight: FontWeight.bold,
                                             ),
                                           ),
-                                        );
-                                      },
-                                      elevation: 2,
-                                      label: Text(
-                                        tr('delivery'),
-                                        style: TextStyle(
-                                          color: Color.fromRGBO(240, 3, 20, 1.0),
-                                          fontWeight: FontWeight.bold,
+                                          icon: Icon(
+                                            Icons.directions_bike,
+                                            color:
+                                                Color.fromRGBO(240, 3, 20, 1.0),
+                                          ),
+                                          backgroundColor: Colors.white,
                                         ),
-                                      ),
-                                      icon: Icon(
-                                        Icons.directions_bike,
-                                        color: Color.fromRGBO(240, 3, 20, 1.0),
-                                      ),
-                                      backgroundColor: Colors.white,
+                                      ],
                                     ),
-                                  ],
-                                ),
-                            ),
-                          ],
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
-   //here want to add data!
+      //here want to add data!
       drawer: drawerWidget(data),
     );
   }
@@ -478,13 +510,14 @@ class _HomePageState extends State<HomePage> {
                 Navigator.pop(context);
                 showModalBottomSheet(
                   context: context,
-                  isDismissible: false, // Similar to dismissOnTap: false
+                  isDismissible: false,
+                  // Similar to dismissOnTap: false
                   shape: RoundedRectangleBorder(
                     borderRadius:
                         BorderRadius.vertical(top: Radius.circular(20.0)),
                   ),
-                  backgroundColor:
-                      Colors.white, // Similar to color: Colors.white
+                  backgroundColor: Colors.white,
+                  // Similar to color: Colors.white
                   builder: (context) {
                     return SizedBox(
                       height: 300, // Adjust height as needed
@@ -1158,7 +1191,6 @@ class _HomePageState extends State<HomePage> {
           loading = false;
         });
       } else {
-
         print("${code},$name,$balance,$image,$fawry_store_card,$loading");
         print("iam here , get info function");
         setState(() {
@@ -1177,8 +1209,7 @@ class _HomePageState extends State<HomePage> {
 
       if (hasInternet) {
         getInfo(firebaseUserToken);
-      }
-else {
+      } else {
         // If not connected to mobile or Wi-Fi, set noConnection to true
         print("Neither mobile data nor Wi-Fi is connected.");
         setState(() {
@@ -1202,14 +1233,14 @@ else {
       // Check if the response status code is OK (200)
       if (result.statusCode == 200) {
         print("Internet connection available");
-        return true;  // Internet is accessible
+        return true; // Internet is accessible
       } else {
         print("No internet access. Status Code: ${result.statusCode}");
-        return false;  // Server reachable, but response is not OK
+        return false; // Server reachable, but response is not OK
       }
     } catch (e) {
       print("Error while checking internet connection: $e");
-      return false;  // No internet connection or request failed
+      return false; // No internet connection or request failed
     }
   }
 
@@ -1220,11 +1251,13 @@ else {
     var android = AndroidNotificationDetails(
       'medmisr-direct', // channelId
       'Medmisr Direct', // channelName
-      channelDescription: 'Medmisr Direct Notifications', // channelDescription
+      channelDescription: 'Medmisr Direct Notifications',
+      // channelDescription
       enableVibration: true,
       channelShowBadge: true,
       playSound: true,
-      importance: Importance.high, // Specify importance
+      importance: Importance.high,
+      // Specify importance
       priority: Priority.high, // Set priority
     );
 
