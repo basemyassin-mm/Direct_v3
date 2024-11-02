@@ -16,6 +16,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:liquid_pull_to_refresh/liquid_pull_to_refresh.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
@@ -60,7 +61,7 @@ class _HomePageState extends State<HomePage> {
   String firebaseUserToken = "";
   FirebaseMessaging _firebaseMessaging = FirebaseMessaging.instance;
   FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
-      new FlutterLocalNotificationsPlugin();
+  new FlutterLocalNotificationsPlugin();
 
   String? token;
 
@@ -169,7 +170,7 @@ class _HomePageState extends State<HomePage> {
       // Get notification count and update badge
       getNotificationCount(context).then((response) {
         var notificationModel =
-            Provider.of<NotificationModel>(context, listen: false);
+        Provider.of<NotificationModel>(context, listen: false);
         notificationModel.changeStateNotificationCount(response);
         if (notificationModel.getNotificationCount() == "0") {
           notificationModel.changeStateShowBadge(false);
@@ -233,130 +234,132 @@ class _HomePageState extends State<HomePage> {
       ),
       body: noConnection == true
           ? Center(
-              child: Text(
-                "${tr('no_internet')},iam here body",
-              ),
-            )
+        child: Text(
+          "${tr('no_internet')},iam here body",
+        ),
+      )
           : loading == true
-              ? Center(
-                  child: CircularProgressIndicator(
-                    backgroundColor: Colors.white,
-                  ),
-                )
-              : RefreshIndicator(
-
-                  onRefresh: () async {
-                    // Call getInfo with the token on refresh
-                    await getInfo(firebaseUserToken);
-                  },
-                  child: ListView(
-                    children: [
-                      Container(
-                        child: SingleChildScrollView(
-                          physics: NeverScrollableScrollPhysics(),
-                          child: Column(
-                            children: <Widget>[
-                              Stack(
-                                children: <Widget>[
-                                  Container(
-                                    padding: EdgeInsets.only(
-                                        bottom:
-                                            MediaQuery.of(context).size.height /
-                                                9,
-                                        top: 20),
-                                    decoration: BoxDecoration(
-                                      color: Color.fromRGBO(250, 0, 0, 1.0),
+          ? Center(
+        child: CircularProgressIndicator(
+          backgroundColor: Colors.white,
+        ),
+      )
+          : LiquidPullToRefresh(
+        showChildOpacityTransition: false,
+backgroundColor: Colors.red,
+        color: Colors.white,
+        onRefresh: () async {
+          // Call getInfo with the token on refresh
+          await getInfo(firebaseUserToken);
+        },
+        child: ListView(
+          children: [
+            Container(
+              child: SingleChildScrollView(
+                physics: NeverScrollableScrollPhysics(),
+                child: Column(
+                  children: <Widget>[
+                    Stack(
+                      children: <Widget>[
+                        Container(
+                          padding: EdgeInsets.only(
+                              bottom:
+                              MediaQuery.of(context).size.height /
+                                  9,
+                              top: 20),
+                          decoration: BoxDecoration(
+                            color: Color.fromRGBO(250, 0, 0, 1.0),
+                          ),
+                          child: Center(
+                            child: headerInfoCard(
+                                image!, name!, code!, balance!),
+                          ),
+                        ),
+                        Padding(
+                          padding: EdgeInsets.only(
+                              top:
+                              MediaQuery.of(context).size.height /
+                                  3.5),
+                          child: Container(
+                              padding: EdgeInsets.only(
+                                  left: 15,
+                                  right: 15,
+                                  top: MediaQuery.of(context)
+                                      .size
+                                      .height /
+                                      5.5,
+                                  bottom: MediaQuery.of(context)
+                                      .size
+                                      .height /
+                                      4),
+                              decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.only(
+                                      topLeft: Radius.circular(15),
+                                      topRight: Radius.circular(15)),
+                                  color: Color.fromRGBO(
+                                      247, 247, 247, 1.0)),
+                              child: serviceCard(cardsList)),
+                        ),
+                        Padding(
+                          padding: EdgeInsets.only(
+                              top:
+                              MediaQuery.of(context).size.height /
+                                  5),
+                          child: threeItems(),
+                        ),
+                        Padding(
+                          padding: EdgeInsets.only(
+                              top:
+                              MediaQuery.of(context).size.height /
+                                  2.5,
+                              left: 20,
+                              right: 20),
+                          child: Row(
+                            mainAxisAlignment:
+                            MainAxisAlignment.spaceBetween,
+                            children: [
+                              FloatingActionButton.extended(
+                                key: Key("key2"),
+                                heroTag: "key2",
+                                onPressed: () {
+                                  Navigator.push(
+                                    context,
+                                    new MaterialPageRoute(
+                                      builder: (context) =>
+                                      new DeliveryPage(
+                                        title: tr('delivery'),
+                                      ),
                                     ),
-                                    child: Center(
-                                      child: headerInfoCard(
-                                          image!, name!, code!, balance!),
-                                    ),
+                                  );
+                                },
+                                elevation: 2,
+                                label: Text(
+                                  tr('delivery'),
+                                  style: TextStyle(
+                                    color: Color.fromRGBO(
+                                        240, 3, 20, 1.0),
+                                    fontWeight: FontWeight.bold,
                                   ),
-                                  Padding(
-                                    padding: EdgeInsets.only(
-                                        top:
-                                            MediaQuery.of(context).size.height /
-                                                3.5),
-                                    child: Container(
-                                        padding: EdgeInsets.only(
-                                            left: 15,
-                                            right: 15,
-                                            top: MediaQuery.of(context)
-                                                    .size
-                                                    .height /
-                                                5.5,
-                                            bottom: MediaQuery.of(context)
-                                                    .size
-                                                    .height /
-                                                4),
-                                        decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.only(
-                                                topLeft: Radius.circular(15),
-                                                topRight: Radius.circular(15)),
-                                            color: Color.fromRGBO(
-                                                247, 247, 247, 1.0)),
-                                        child: serviceCard(cardsList)),
-                                  ),
-                                  Padding(
-                                    padding: EdgeInsets.only(
-                                        top:
-                                            MediaQuery.of(context).size.height /
-                                                5),
-                                    child: threeItems(),
-                                  ),
-                                  Padding(
-                                    padding: EdgeInsets.only(
-                                        top:
-                                            MediaQuery.of(context).size.height /
-                                                2.5,
-                                        left: 20,
-                                        right: 20),
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        FloatingActionButton.extended(
-                                          key: Key("key2"),
-                                          heroTag: "key2",
-                                          onPressed: () {
-                                            Navigator.push(
-                                              context,
-                                              new MaterialPageRoute(
-                                                builder: (context) =>
-                                                    new DeliveryPage(
-                                                  title: tr('delivery'),
-                                                ),
-                                              ),
-                                            );
-                                          },
-                                          elevation: 2,
-                                          label: Text(
-                                            tr('delivery'),
-                                            style: TextStyle(
-                                              color: Color.fromRGBO(
-                                                  240, 3, 20, 1.0),
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
-                                          icon: Icon(
-                                            Icons.directions_bike,
-                                            color:
-                                                Color.fromRGBO(240, 3, 20, 1.0),
-                                          ),
-                                          backgroundColor: Colors.white,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
+                                ),
+                                icon: Icon(
+                                  Icons.directions_bike,
+                                  color:
+                                  Color.fromRGBO(240, 3, 20, 1.0),
+                                ),
+                                backgroundColor: Colors.white,
                               ),
                             ],
                           ),
                         ),
-                      ),
-                    ],
-                  ),
+                      ],
+                    ),
+                  ],
                 ),
+              ),
+            ),
+          ],
+        ),
+      ),
       //here want to add data!
       drawer: drawerWidget(data),
     );
@@ -514,7 +517,7 @@ class _HomePageState extends State<HomePage> {
                   // Similar to dismissOnTap: false
                   shape: RoundedRectangleBorder(
                     borderRadius:
-                        BorderRadius.vertical(top: Radius.circular(20.0)),
+                    BorderRadius.vertical(top: Radius.circular(20.0)),
                   ),
                   backgroundColor: Colors.white,
                   // Similar to color: Colors.white
@@ -568,77 +571,77 @@ class _HomePageState extends State<HomePage> {
           token == "null"
               ? SizedBox()
               : ListTile(
-                  trailing: Icon(
-                    Icons.exit_to_app,
-                    color: Colors.grey.withOpacity(0.7),
-                  ),
-                  title: Text(
-                    tr('logout'),
-                    style: TextStyle(
-                        fontSize: 15,
-                        color: Colors.grey,
-                        fontWeight: FontWeight.bold),
-                  ),
-                  onTap: () async {
-                    SharedPreferences prefs =
-                        await SharedPreferences.getInstance();
-                    logout(context).then((response) {
-                      prefs.setString("Login", "false").then((_) {
-                        Navigator.pop(context);
-                        Navigator.of(context).pushNamedAndRemoveUntil(
-                            '/Splash_Screen_Page',
-                            (Route<dynamic> route) => false);
-                      });
-                    });
-                  },
-                ),
+            trailing: Icon(
+              Icons.exit_to_app,
+              color: Colors.grey.withOpacity(0.7),
+            ),
+            title: Text(
+              tr('logout'),
+              style: TextStyle(
+                  fontSize: 15,
+                  color: Colors.grey,
+                  fontWeight: FontWeight.bold),
+            ),
+            onTap: () async {
+              SharedPreferences prefs =
+              await SharedPreferences.getInstance();
+              logout(context).then((response) {
+                prefs.setString("Login", "false").then((_) {
+                  Navigator.pop(context);
+                  Navigator.of(context).pushNamedAndRemoveUntil(
+                      '/Splash_Screen_Page',
+                          (Route<dynamic> route) => false);
+                });
+              });
+            },
+          ),
           Container(
             alignment: Alignment.topRight,
             child: Localizations.localeOf(context).languageCode == "ar"
                 ? ListTile(
-                    trailing: Icon(
-                      Icons.language,
-                      color: Colors.grey.withOpacity(0.7),
-                    ),
-                    title: Text(
-                      "English",
-                      style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.grey.withOpacity(0.7)),
-                    ),
-                    onTap: () {
-                      this.setState(() {
-                        context.setLocale(Locale("en", "US"));
-                        print(Localizations.localeOf(context).languageCode);
-                        Navigator.of(context).pushNamedAndRemoveUntil(
-                            '/Splash_Screen_Page',
-                            (Route<dynamic> route) => false);
-                      });
-                    },
-                  )
+              trailing: Icon(
+                Icons.language,
+                color: Colors.grey.withOpacity(0.7),
+              ),
+              title: Text(
+                "English",
+                style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.grey.withOpacity(0.7)),
+              ),
+              onTap: () {
+                this.setState(() {
+                  context.setLocale(Locale("en", "US"));
+                  print(Localizations.localeOf(context).languageCode);
+                  Navigator.of(context).pushNamedAndRemoveUntil(
+                      '/Splash_Screen_Page',
+                          (Route<dynamic> route) => false);
+                });
+              },
+            )
                 : ListTile(
-                    trailing: Icon(
-                      Icons.language,
-                      color: Colors.grey.withOpacity(0.7),
-                    ),
-                    title: Text(
-                      "عربي",
-                      style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.grey.withOpacity(0.7)),
-                    ),
-                    onTap: () {
-                      this.setState(() {
-                        context.setLocale(Locale("ar", "DZ"));
-                        print(Localizations.localeOf(context).languageCode);
-                        Navigator.of(context).pushNamedAndRemoveUntil(
-                            '/Splash_Screen_Page',
-                            (Route<dynamic> route) => false);
-                      });
-                    },
-                  ),
+              trailing: Icon(
+                Icons.language,
+                color: Colors.grey.withOpacity(0.7),
+              ),
+              title: Text(
+                "عربي",
+                style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.grey.withOpacity(0.7)),
+              ),
+              onTap: () {
+                this.setState(() {
+                  context.setLocale(Locale("ar", "DZ"));
+                  print(Localizations.localeOf(context).languageCode);
+                  Navigator.of(context).pushNamedAndRemoveUntil(
+                      '/Splash_Screen_Page',
+                          (Route<dynamic> route) => false);
+                });
+              },
+            ),
           ),
         ],
       ),
@@ -679,10 +682,10 @@ class _HomePageState extends State<HomePage> {
                       width: 60,
                       child: images.length == 0
                           ? FadeInImage.assetNetwork(
-                              placeholder: 'assets/logo.png',
-                              image: "$_image",
-                              fit: BoxFit.cover,
-                            )
+                        placeholder: 'assets/logo.png',
+                        image: "$_image",
+                        fit: BoxFit.cover,
+                      )
                           : addImage()),
                 ),
                 Positioned(
@@ -797,7 +800,7 @@ class _HomePageState extends State<HomePage> {
             ),
             InkWell(
               child:
-                  cardOption(tr('medical_network'), Icons.search, Colors.white),
+              cardOption(tr('medical_network'), Icons.search, Colors.white),
               onTap: () {
                 Navigator.pushNamed(context, '/MapPage');
               },
@@ -856,7 +859,7 @@ class _HomePageState extends State<HomePage> {
   Widget serviceCard(List<Testing> list) {
     return GridView.builder(
       gridDelegate:
-          SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 3),
+      SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 3),
       addAutomaticKeepAlives: true,
       shrinkWrap: true,
       physics: ScrollPhysics(),
@@ -1109,11 +1112,11 @@ class _HomePageState extends State<HomePage> {
     return Container(
       child: images.isNotEmpty
           ? Image.file(
-              File(images[0].path), // Display the first image selected
-              width: 300,
-              height: 300,
-              fit: BoxFit.cover,
-            )
+        File(images[0].path), // Display the first image selected
+        width: 300,
+        height: 300,
+        fit: BoxFit.cover,
+      )
           : Container(), // In case no image is selected
     );
   }
@@ -1177,7 +1180,7 @@ class _HomePageState extends State<HomePage> {
           image = json.decode(response.body)['user']['image_url'].toString();
           print(image);
           fawry_store_card =
-              json.decode(response.body)['user']['fawry_store_card'];
+          json.decode(response.body)['user']['fawry_store_card'];
           loading = false;
         });
         print("$code,$name,$balance,$image,$fawry_store_card,$loading");
@@ -1246,7 +1249,7 @@ class _HomePageState extends State<HomePage> {
 
   showNotification(Map<String, dynamic> msg) async {
     var notificationModel =
-        Provider.of<NotificationModel>(context, listen: false);
+    Provider.of<NotificationModel>(context, listen: false);
 
     var android = AndroidNotificationDetails(
       'medmisr-direct', // channelId
@@ -1376,7 +1379,7 @@ class _HomePageState extends State<HomePage> {
                 );
                 SharedPreferences prefs = await SharedPreferences.getInstance();
                 patientAddPromoCode(
-                        context, prefs.getString('api_token')!, _promoCode!)
+                    context, prefs.getString('api_token')!, _promoCode!)
                     .then((response) {
                   if (response.statusCode.toString().contains("200") == true) {
                     Navigator.pop(context);
