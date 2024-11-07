@@ -133,6 +133,7 @@
   "confirm": "Confirm",
   "go_home": "Go Home",
   "successfully_done": "Successfully Done!",
+  "unsuccessfully_done": "Failed Transaction!",
   "checkout": "Checkout",
   "order_items": "Order items",
   "payment_method": "Payment method",
@@ -197,6 +198,7 @@
   "copied": "code was copied",
   "pay_with_fawry_response": "Thank you for using MedMisr Direct one of our team will call you to confirm your order your fawry code is ",
   "pay_with_visa_response": "Thank you for using MedMisr Direct one of our team will call you to confirm your order ",
+  "pay_with_visa_response_failed": "Thank you for using MedMisr Direct Unsuccessful Payment Please Try Again!",
   "vodafon_cash": "Vodafon Cash",
   "bank_installment": "Bank Installment",
   "search": "Search"

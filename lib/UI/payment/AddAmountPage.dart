@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:directapp/UI/Prescription/CheckoutPage.dart';
 import 'package:directapp/UI/payment/VodafonCashPage.dart';
 
 import 'package:directapp/UTILs/APIs.dart';
@@ -291,21 +292,46 @@ class _AddAmountPageState extends State<AddAmountPage> {
                   context: context,
                   currency: "EGP",
                   amount: int.parse(_amount).toDouble(),
+                  paykey: await getPaymentKey(context, _amount.toString()),
                   onPayment: (response) {
                     print("Card Payment Success: ${response.success}");
                     print("Message: ${response.message}");
                     print("transactionID: ${response.transactionID}");
                     print("responseCode: ${response.responseCode}");
-                    if (response.success) {
+                    if (response.responseCode == 0) {
                       print(response.message);
+                      Navigator.pop(context);
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(content: Text(response.message ?? "Payment Successful")),
                       );
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => CheckoutPage(
+                              message: "${'pay_with_visa_response'.tr()}",
+                              failedMessage: null,
+                            ),
+                          ),
+                        );
+                      });
                     }
                     else{
                       print(response.message);
+                      Navigator.pop(context);
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => CheckoutPage(
+                              message: "${'pay_with_visa_response_failed'.tr()}",
+                              failedMessage: "unsuccessfully_done",
+                            ),
+                          ),
+                        );
+                      });
                     }
-                  }, paykey: await getPaymentKey(context, _amount.toString()),
+                  },
                 );
                 break;
 

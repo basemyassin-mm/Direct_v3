@@ -94,55 +94,7 @@ class _RadiologyCheckoutPageState extends State<RadiologyCheckoutPage> {
                                     )
                                   ],
                                 ),
-                                children: <Widget>[
-                                  Container(
-                                      padding: EdgeInsets.only(top: 10 , left: 15 , right: 15),
-                                    child: Column(
-                                      children: [
-                                        RadioListTile<String>(
-                                          title: Text(tr('fawry')),
-                                          value: 'fawry',
-                                          groupValue: paymentMethod,
-                                          onChanged: (value) {
-                                            setState(() {
-                                              paymentMethod = value!;
-                                            });
-                                          },
-                                        ),
-                                        RadioListTile<String>(
-                                          title: Text(tr('visa_mastercard')),
-                                          value: 'visa_mastercard',
-                                          groupValue: paymentMethod,
-                                          onChanged: (value) {
-                                            setState(() {
-                                              paymentMethod = value!;
-                                            });
-                                          },
-                                        ),
-                                        RadioListTile<String>(
-                                          title: Row(
-                                            children: [
-                                              Text(tr('wallet')),
-                                              Text("  ($balance)")
-                                            ],
-                                          ),
-                                          value: 'wallet',
-                                          groupValue: paymentMethod,
-                                          onChanged: (value) {
-                                            if (double.parse(widget.payAmount!) > balance) {
-                                              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("${tr('balance_less_than_payment')}")));
-                                            } else {
-                                              setState(() {
-                                                paymentMethod = value!;
-                                              });
-                                            }
-                                          },
-                                        ),
-                                      ],
-                                    )
-                                    ,
-                                  ),
-                                ],
+                                children: [paymentMethodSelection(context),],
                               ),
                             ),
                           ),
@@ -212,11 +164,6 @@ class _RadiologyCheckoutPageState extends State<RadiologyCheckoutPage> {
       ),
     );
   }
-
-
-
-
-
   //@Todo Create Textfield of card widget
   Widget addPromoEditeText(){
     return Container(
@@ -287,7 +234,6 @@ class _RadiologyCheckoutPageState extends State<RadiologyCheckoutPage> {
     ) ;
   }
 
-
   getBalance() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     setState(() {
@@ -297,7 +243,59 @@ class _RadiologyCheckoutPageState extends State<RadiologyCheckoutPage> {
     });
   }
 
-
-
-
+  Widget paymentMethodSelection(BuildContext context) {
+    return Column(
+      children: <Widget>[
+        RadioListTile<String>(
+          title: Text("${tr('fawry')}"),
+          value: "${tr('fawry')}",
+          groupValue: paymentMethod,
+          onChanged: (String? value) {
+            if (value != null) {
+              setState(() {
+                paymentMethod = value;
+              });
+            }
+          },
+        ),
+        RadioListTile<String>(
+          title: Text("${tr('visa_mastercard')}"),
+          value: "${tr('visa_mastercard')}",
+          groupValue: paymentMethod,
+          onChanged: (String? value) {
+            if (value != null) {
+              setState(() {
+                paymentMethod = value;
+              });
+            }
+          },
+        ),
+        RadioListTile<String>(
+          title: Row(
+            children: [
+              Text("${tr('wallet')}"),
+              if (double.parse(widget.payAmount!) <= balance)
+                Text(' ($balance)', style: TextStyle(color: Colors.grey)),
+            ],
+          ),
+          value: "${tr('wallet')}",
+          groupValue: paymentMethod,
+          onChanged: (String? value) {
+            if (value == "${tr('wallet')}" &&
+                double.parse(widget.payAmount!) > balance) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text("${tr('balance_less_than_payment')}")),
+              );
+            } else {
+              if (value != null) {
+                setState(() {
+                  paymentMethod = value;
+                });
+              }
+            }
+          },
+        ),
+      ],
+    );
+  }
 }

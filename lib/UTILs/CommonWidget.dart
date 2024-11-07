@@ -645,7 +645,7 @@ Widget floatingActionWidget(BuildContext context, payAmount, paymentMethod,
               // Ensure payAmount is used as a double
               amount: double.parse(payAmount),
               onPayment: (response) {
-                if (response.responseCode != -1) {
+                if (response.responseCode == 0) {
                   print("success 1");
                   print(response.responseCode);
                   Future.delayed(Duration(seconds: 1), () {
@@ -664,6 +664,7 @@ Widget floatingActionWidget(BuildContext context, payAmount, paymentMethod,
                           netPrice: payAmount.toString(),
                           type: type,
                           createClaimsList: createClaimsList,
+                          failedMessage: null,
                           message: "${'pay_with_visa_response'.tr()}",
                         ),
                       ),
@@ -681,6 +682,19 @@ Widget floatingActionWidget(BuildContext context, payAmount, paymentMethod,
                         style: TextStyle(color: Colors.white),
                       ),
                     ));
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => CheckoutPage(
+                          grossPrice: grossPrice,
+                          netPrice: payAmount.toString(),
+                          type: type,
+                          createClaimsList: createClaimsList,
+                          failedMessage: "unsuccessfully_done" ,
+                          message: "${'pay_with_visa_response_failed'.tr()}",
+                        ),
+                      ),
+                    );
                   });
                 }
               },
@@ -699,7 +713,7 @@ Widget floatingActionWidget(BuildContext context, payAmount, paymentMethod,
                 netPrice: payAmount,
                 type: type,
                 createClaimsList: createClaimsList,
-                message: "${'pay_with_visa_response'.tr()}",
+                message: "${'pay_with_visa_response_failed'.tr()}",
               ),
             ),
           );

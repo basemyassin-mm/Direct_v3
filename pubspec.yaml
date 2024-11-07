@@ -59,6 +59,7 @@ dependencies:
   easy_localization: ^3.0.7
   flutter_paymob: ^1.0.5
   permission_handler: ^11.3.1
+  liquid_pull_to_refresh: ^3.0.1
 
 
 

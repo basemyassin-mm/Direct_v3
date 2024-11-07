@@ -43,6 +43,7 @@ class _AddPhoneAndVerifyItState extends State<AddPhoneAndVerifyIt> {
       backgroundColor: Colors.white,
       floatingActionButton: showFloatingAction
           ? FloatingActionButton(
+        backgroundColor: Colors.red,
         onPressed: () {
           if (_phoneController.text.isEmpty) {
             ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('add_valid_phone')));
@@ -71,11 +72,7 @@ class _AddPhoneAndVerifyItState extends State<AddPhoneAndVerifyIt> {
             });
           }
         },
-        child: loading
-            ? CircularProgressIndicator(
-          backgroundColor: Colors.white,
-        )
-            : Icon(Icons.arrow_forward),
+        child: loading ?  CircularProgressIndicator(backgroundColor: Colors.white,) : Icon(Icons.arrow_forward,color: Colors.white,),
       )
           : Container(),
       body: SingleChildScrollView(

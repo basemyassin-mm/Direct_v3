@@ -15,6 +15,7 @@ class CheckoutPage extends StatefulWidget {
       this.netPrice,
       this.createClaimsList,
       this.type,
+        this.failedMessage,
       this.message})
       : super(key: key);
 
@@ -24,16 +25,18 @@ class CheckoutPage extends StatefulWidget {
   final List<dynamic>? createClaimsList;
   String? type;
   String? message;
+  String? failedMessage;
 
   @override
   _CheckoutPageState createState() => _CheckoutPageState();
 }
 
 class _CheckoutPageState extends State<CheckoutPage> {
+
   @override
   void initState() {
     // TODO: implement initState
-
+    print(widget.failedMessage);
     if (widget.type == "drugs") {
       List<DrugsData> drugsList =
           (widget.createClaimsList as List<DrugsData>?) ?? [];
@@ -45,7 +48,6 @@ class _CheckoutPageState extends State<CheckoutPage> {
           (widget.createClaimsList as List<DataServices>?) ?? [];
       createClaimFromServicesList(context, servicesList);
     }
-
     super.initState();
   }
 
@@ -86,14 +88,17 @@ class _CheckoutPageState extends State<CheckoutPage> {
                             size: 100,
                             color: Colors.redAccent,
                           ),
+
                           Text(
-                            tr('successfully_done'),
+                            widget.failedMessage == null ? tr('successfully_done') : tr('unsuccessfully_done'),
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                                fontSize: 18,
-                                color: Colors.black,
-                                fontWeight: FontWeight.bold),
+                              fontSize: 18,
+                              color: Colors.black,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
+
                           widget.message!.isEmpty != 0
                               ? Container()
                               : Text(

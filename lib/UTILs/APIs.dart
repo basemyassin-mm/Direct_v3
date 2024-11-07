@@ -944,6 +944,7 @@ Future<void> forgetPassword(BuildContext context, String mobile) async {
 
   if (response.statusCode == 200) {
     // If server returns an OK response
+    print(json.decode(response.body));
     Navigator.push(
       context,
       MaterialPageRoute(
