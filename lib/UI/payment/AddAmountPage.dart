@@ -292,7 +292,7 @@ class _AddAmountPageState extends State<AddAmountPage> {
                   context: context,
                   currency: "EGP",
                   amount: int.parse(_amount).toDouble(),
-                  paykey: await getPaymentKey(context, _amount.toString()),
+                  // paymentKey: await getPaymentKey(context, _amount.toString()),
                   onPayment: (response) {
                     print("Card Payment Success: ${response.success}");
                     print("Message: ${response.message}");

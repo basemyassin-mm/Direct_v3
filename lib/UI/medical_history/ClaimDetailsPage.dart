@@ -119,7 +119,7 @@ class _ClaimDetailsPageState extends State<ClaimDetailsPage> {
                                           MainAxisAlignment.center,
                                       children: <Widget>[
                                         Text(
-                                        "${tr('medical_results')}",
+                                          "${tr('medical_results')}",
                                           style: TextStyle(
                                               fontSize: 11,
                                               color: Colors.black,
@@ -166,7 +166,7 @@ class _ClaimDetailsPageState extends State<ClaimDetailsPage> {
                                         ),
                                         Center(
                                             child: Text(
-                                         "${tr('diagnosis')}",
+                                          "${tr('diagnosis')}",
                                           textAlign: TextAlign.center,
                                           style: TextStyle(
                                               fontSize: 20,
@@ -489,18 +489,18 @@ class _ClaimDetailsPageState extends State<ClaimDetailsPage> {
       var connectivityResult = await Connectivity().checkConnectivity();
       print("Connectivity Result: $connectivityResult");
       bool hasInternet = await checkInternetConnection();
-    if (hasInternet) {
-      setState(() {
-        noInternet = false;
-      });
-      getData();
-    } else {
-      // If not connected to mobile or Wi-Fi, set noConnection to true
-      print("Neither mobile data nor Wi-Fi is connected.");
-      setState(() {
-        noInternet = true;
-      });
-    }
+      if (hasInternet) {
+        setState(() {
+          noInternet = false;
+        });
+        getData();
+      } else {
+        // If not connected to mobile or Wi-Fi, set noConnection to true
+        print("Neither mobile data nor Wi-Fi is connected.");
+        setState(() {
+          noInternet = true;
+        });
+      }
     } catch (e) {
       // Handle any exceptions, such as SocketException or TimeoutException
       print("Error while checking internet connection: $e");
@@ -518,19 +518,20 @@ class _ClaimDetailsPageState extends State<ClaimDetailsPage> {
       // Check if the response status code is OK (200)
       if (result.statusCode == 200) {
         print("Internet connection available");
-        return true;  // Internet is accessible
+        return true; // Internet is accessible
       } else {
         print("No internet access. Status Code: ${result.statusCode}");
-        return false;  // Server reachable, but response is not OK
+        return false; // Server reachable, but response is not OK
       }
     } catch (e) {
       print("Error while checking internet connection: $e");
-      return false;  // No internet connection or request failed
+      return false; // No internet connection or request failed
     }
   }
+
   void getData() {
     fetchClaimDetails(context, widget.id!).then((response) {
-      if (response!.claim!.claimDiagnosis!.length! == 0 &&
+      if (response!.claim!.claimDiagnosis!.length == 0 &&
           response.claim!.claimDrugs!.length == 0 &&
           response.claim!.claimServices!.length == 0 &&
           response.claim!.claimDentalService!.length == 0 &&
@@ -544,7 +545,6 @@ class _ClaimDetailsPageState extends State<ClaimDetailsPage> {
           medicineList.addAll(response.claim!.claimDrugs!);
           servicesList.addAll(response.claim!.claimServices!);
           dentalServiceList.addAll(response.claim!.claimDentalService!);
-          receiptList.addAll(response.claim!.claimTransactions!);
           loading = false;
         });
       }

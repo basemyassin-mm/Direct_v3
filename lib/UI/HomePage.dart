@@ -366,6 +366,7 @@ backgroundColor: Colors.red,
   }
 
   Widget drawerWidget(data) {
+
     return Drawer(
       child: ListView(
         physics: BouncingScrollPhysics(),
@@ -403,32 +404,6 @@ backgroundColor: Colors.red,
               } else {
                 Navigator.pop(context);
                 Navigator.pushNamed(context, '/Medical_history_Page');
-              }
-            },
-          ),
-          ListTile(
-            trailing: Icon(
-              Icons.assignment,
-              color: Colors.grey.withOpacity(0.8),
-            ),
-            title: Text(
-              tr('medical_analysis_radiology'),
-              style: TextStyle(
-                  fontSize: 15,
-                  color: Colors.grey,
-                  fontWeight: FontWeight.bold),
-            ),
-            onTap: () {
-              if (token == "null") {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => AddPhoneAndVerifyIt(),
-                  ),
-                );
-              } else {
-                Navigator.pop(context);
-                Navigator.pushNamed(context, '/AllServicesPage');
               }
             },
           ),
@@ -1231,7 +1206,7 @@ backgroundColor: Colors.red,
   Future<bool> checkInternetConnection() async {
     try {
       // Make a lightweight GET request to a known website (Google or another stable server)
-      final result = await http.get(Uri.parse('https://www.google.com'));
+      final result = await http.get(Uri.parse('https://jsonplaceholder.typicode.com/posts/1'));
 
       // Check if the response status code is OK (200)
       if (result.statusCode == 200) {

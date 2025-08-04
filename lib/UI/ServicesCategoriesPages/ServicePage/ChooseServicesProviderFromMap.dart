@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:ffi';
+
 import 'dart:ui';
 import 'dart:ui' as ui;
 import 'package:app_settings/app_settings.dart';

@@ -119,6 +119,8 @@
   "all_governments": "All governments",
   "directions_map": "Directions",
   "call": "Call",
+  "isValidPass": "Password must contain 8 digits at least",
+  "whatsapp" : "WhatsApp",
   "no_results": "No results",
   "network_page_description_sale": "Enjoy up to 15% Off on cosmetics and drugs from pharmacies. \n and Sale up to 50% on lab and rad. \n and much more from MedMisr Network.",
   "add_your_mobile": "Add your mobile number",

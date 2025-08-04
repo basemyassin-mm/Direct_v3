@@ -4,21 +4,32 @@ import 'package:directapp/Model/LoginActivityModel.dart';
 import 'package:directapp/Model/MapModel.dart';
 import 'package:directapp/Model/NotificationModel.dart';
 import 'package:directapp/Model/PasswordModel.dart';
-import 'package:directapp/Model/SearchForServiceModel.dart';
 import 'package:directapp/UI/AboutUsPage.dart';
-import 'package:directapp/UI/payment/AddAmountPage.dart';
 import 'package:directapp/UI/AddPhoneAndVerifyIt.dart';
 import 'package:directapp/UI/Address/AddAddressPage.dart';
 import 'package:directapp/UI/Address/AddressPage.dart';
 import 'package:directapp/UI/AllServicesPage.dart';
+import 'package:directapp/UI/BlankPage.dart';
+import 'package:directapp/UI/ContactUsPage.dart';
+import 'package:directapp/UI/DeliveryPage.dart';
+import 'package:directapp/UI/FilterForMapPage.dart';
+import 'package:directapp/UI/FinancialHistoryPage.dart';
 import 'package:directapp/UI/ForgetPassword/AddMobile.dart';
 import 'package:directapp/UI/ForgetPassword/AddNewPassword.dart';
 import 'package:directapp/UI/ForgetPassword/AddSendCodePage.dart';
-import 'package:directapp/UI/BlankPage.dart';
+import 'package:directapp/UI/HomePage.dart';
+import 'package:directapp/UI/LoginScreen.dart';
+import 'package:directapp/UI/MapPage.dart';
+import 'package:directapp/UI/NetworkPage.dart';
+import 'package:directapp/UI/NotificationPage.dart';
+import 'package:directapp/UI/PayWithVisaPage.dart';
 import 'package:directapp/UI/Prescription/CategoriesPage.dart';
 import 'package:directapp/UI/Prescription/CategoryServiceEditingPage.dart';
 import 'package:directapp/UI/Prescription/CheckoutPage.dart';
 import 'package:directapp/UI/Prescription/ItemsCheckoutPage.dart';
+import 'package:directapp/UI/ProviderDetailsPage.dart';
+import 'package:directapp/UI/ResetPasswordPage.dart';
+import 'package:directapp/UI/ServiceSearchPage.dart';
 import 'package:directapp/UI/ServicesCategoriesPages/ChronicMedicationPage.dart';
 import 'package:directapp/UI/ServicesCategoriesPages/DrugsPages/ChooseDrugsProviderFromMap.dart';
 import 'package:directapp/UI/ServicesCategoriesPages/DrugsPages/DrugsCheckoutPage.dart';
@@ -32,51 +43,36 @@ import 'package:directapp/UI/ServicesCategoriesPages/RequestSurgery.dart';
 import 'package:directapp/UI/ServicesCategoriesPages/ServicePage/ChooseServicesProviderFromMap.dart';
 import 'package:directapp/UI/ServicesCategoriesPages/ServicePage/ServicesCheckoutPage.dart';
 import 'package:directapp/UI/ServicesCategoriesPages/ServicePage/ServicesPage.dart';
-import 'package:directapp/UI/medical_history/ClaimDetailsPage.dart';
-import 'package:directapp/UI/ContactUsPage.dart';
-import 'package:directapp/UI/DeliveryPage.dart';
-import 'package:directapp/UI/FilterForMapPage.dart';
-import 'package:directapp/UI/FinancialHistoryPage.dart';
-import 'package:directapp/UI/HomePage.dart';
-import 'package:directapp/UI/MapPage.dart';
-import 'package:directapp/UI/NotificationPage.dart';
-import 'package:directapp/UI/PayWithVisaPage.dart';
-import 'package:directapp/UI/ProviderDetailsPage.dart';
-import 'package:directapp/UI/ResetPasswordPage.dart';
-import 'package:directapp/UI/medical_history/ResultServicePage.dart';
-import 'package:directapp/UI/ServiceSearchPage.dart';
-import 'package:directapp/UI/UploadServicePage.dart';
-import 'package:directapp/UI/UploadeImagesScreen.dart';
-import 'package:directapp/UI/LoginScreen.dart';
-import 'package:directapp/UI/medical_history/MedicalHistoryPage.dart';
-import 'package:directapp/UI/NetworkPage.dart';
 import 'package:directapp/UI/SignupPage.dart';
 import 'package:directapp/UI/SplashScreenPage.dart';
+import 'package:directapp/UI/UploadServicePage.dart';
+import 'package:directapp/UI/UploadeImagesScreen.dart';
+import 'package:directapp/UI/medical_history/ClaimDetailsPage.dart';
+import 'package:directapp/UI/medical_history/MedicalHistoryPage.dart';
+import 'package:directapp/UI/medical_history/ResultServicePage.dart';
+import 'package:directapp/UI/payment/AddAmountPage.dart';
 import 'package:directapp/UTILs/CreditCardHistoryPage.dart';
-import 'package:directapp/UTILs/CtegoriesPageModel.dart';
+import 'package:directapp/firebase_options.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/gestures.dart';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:flutter_paymob/flutter_paymob.dart';
 import 'package:provider/provider.dart';
+
 import 'UI/EditProfilePage.dart';
 import 'UI/PaymentWebviewPage.dart';
-import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
-
 import 'UI/Prescription/PatientPendingApprovedPage.dart';
 import 'UI/ServicesCategoriesPages/HomeServicesPage.dart';
-import 'UI/payment/paymob_flutter.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await EasyLocalization.ensureInitialized();
-  await Firebase.initializeApp();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   FlutterPaymob.instance.initialize(
-    apiKey: "ZXlKaGJHY2lPaUpJVXpVeE1pSXNJblI1Y0NJNklrcFhWQ0o5LmV5SmpiR0Z6Y3lJNklrMWxjbU5vWVc1MElpd2ljSEp2Wm1sc1pWOXdheUk2TVRFME1qa3NJbTVoYldVaU9pSXhOek13TXpjd05EQTJMamc1TlRVeU1pSjkuZi1PWkVFOHVRdnBNR0hPcnlyQ1ZTN3gtcE5Lc3FucXplbEppc3A3emJSc2E4bmxoejJjOHg3UnQtYmU5VkY3TnJWYWdhSzB1MnJSelh5SXlSWVJuLVE=",
+    apiKey:
+        "ZXlKaGJHY2lPaUpJVXpVeE1pSXNJblI1Y0NJNklrcFhWQ0o5LmV5SmpiR0Z6Y3lJNklrMWxjbU5vWVc1MElpd2ljSEp2Wm1sc1pWOXdheUk2TVRFME1qa3NJbTVoYldVaU9pSXhOek13TXpjd05EQTJMamc1TlRVeU1pSjkuZi1PWkVFOHVRdnBNR0hPcnlyQ1ZTN3gtcE5Lc3FucXplbEppc3A3emJSc2E4bmxoejJjOHg3UnQtYmU5VkY3TnJWYWdhSzB1MnJSelh5SXlSWVJuLVE=",
     integrationID: 21786,
     walletIntegrationId: 48257,
     iFrameID: 245713,
@@ -86,13 +82,14 @@ void main() async {
       supportedLocales: [Locale('en', 'US'), Locale('ar', 'DZ')],
       path: 'resources/lang', // <-- change the path of the translation files
       fallbackLocale: Locale('en', 'US'),
-      child: MyApp(),// Start in Arabic
+      child: MyApp(), // Start in Arabic
     ),
   );
 }
 
 class MyApp extends StatelessWidget {
-  ValueNotifier<String> currentScreen = ValueNotifier<String>('SplashScreenPage');
+  ValueNotifier<String> currentScreen =
+      ValueNotifier<String>('SplashScreenPage');
 
   // This widget is the root of your application.
   @override
@@ -133,7 +130,7 @@ class MyApp extends StatelessWidget {
         showSemanticsDebugger: false,
         debugShowMaterialGrid: false,
         title: 'MedMisr Direct',
-        localizationsDelegates:context.localizationDelegates,
+        localizationsDelegates: context.localizationDelegates,
         supportedLocales: context.supportedLocales,
         locale: context.locale,
         theme: ThemeData(
@@ -153,7 +150,6 @@ class MyApp extends StatelessWidget {
             return LoginPage();
           },
           '/SignupPage': (context) {
-
             currentScreen.value = 'SignupPage';
             return SignupPage();
           },
@@ -352,7 +348,8 @@ class MyApp extends StatelessWidget {
           '/AddAddressPage': (context) {
             currentScreen.value = '/AddAddressPage';
             return AddAddressPage();
-          },},
+          },
+        },
       ),
     );
   }

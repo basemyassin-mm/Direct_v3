@@ -24,6 +24,7 @@ import 'package:directapp/UTILs/UpdateClaimItemsModelAPI.dart';
 import 'package:directapp/UTILs/getAllLabServicesListModelAPI.dart';
 import 'package:directapp/UTILs/nonDispensedClaimsModelAPI.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:http/http.dart' as http;
@@ -35,15 +36,26 @@ String DOMAIN_URL = "https://www.medmisr.com";
 String DOMAIN_URL_PAYMENT = "https://www.medmisr.com";
 String END_POINT_API = "$DOMAIN_URL/api/v2/direct";
 String END_POINT_API_PAYMENT = "$DOMAIN_URL_PAYMENT/api/v2/direct";
-
+String getDeviceInfo() {
+  if (kIsWeb) {
+    return "WEB";
+  } else if (Platform.isIOS) {
+    return "IOS";
+  } else if (Platform.isAndroid) {
+    return "ANDROID";
+  } else {
+    return "UNKNOWN";  // For other platforms like macOS, Windows, Linux
+  }
+}
 Future<http.Response> loginEndPoint(BuildContext context, String _mobile,
     String _password, String firebaseUserToken) async {
+
   var url = Uri.parse('${END_POINT_API}/auth/login'); // Use Uri.parse
   print({
     'mobile': _mobile,
     'password': _password,
     'device_token': firebaseUserToken,
-    'device_info': Platform.isIOS ? "IOS" : "ANDROID"
+    'device_info': getDeviceInfo()
   });
   var response = await http.post(
     url,
@@ -51,7 +63,7 @@ Future<http.Response> loginEndPoint(BuildContext context, String _mobile,
       'mobile': _mobile,
       'password': _password,
       'device_token': firebaseUserToken,
-      'device_info': Platform.isIOS ? "IOS" : "ANDROID"
+      'device_info': getDeviceInfo()
     },
     headers: {"Content-Language": Localizations.localeOf(context).languageCode},
   );
@@ -699,41 +711,60 @@ Future<NetworkModelAPI?> fetchNetwork(String _url, BuildContext context) async {
   }
 }
 
-Future<ClaimDetailsModelAPI?> fetchClaimDetails(
-    BuildContext context, String _id) async {
+Future<ClaimDetailsModelAPI?> fetchClaimDetails(BuildContext context, String _id) async {
   SharedPreferences prefs = await SharedPreferences.getInstance();
-  var url = Uri.parse('${END_POINT_API}/claims/getClaimInfo');
+  var url = '${END_POINT_API}/claims/getClaimInfo';
+
+  // Retrieve the API token and validate it
+  String? apiToken = prefs.getString("api_token");
+  if (apiToken == null) {
+    print("API token is missing");
+    return null;
+  }
+   apiToken = prefs.getString("api_token") ?? '';
+  String fullUrl = '$url?api_token=$apiToken&id=$_id';
+  print('Full URL (for debugging): $fullUrl');
 
   try {
     var response = await http.post(
-      url,
+      Uri.parse(url),
       body: {
-        'api_token': prefs.get("api_token"),
+        'api_token': apiToken,
         'id': _id,
       },
       headers: {
         "Content-Language": Localizations.localeOf(context).languageCode,
+        "Content-Type": "application/x-www-form-urlencoded",
       },
     );
 
     if (response.statusCode == 200) {
-      // If server returns an OK response, parse the JSON.
+      print('Response status: ${response.statusCode}');
+      print('Response body: ${response.body}');
+
       return ClaimDetailsModelAPI.fromJson(json.decode(response.body));
+
     } else if (response.statusCode == 401) {
-      // Handle unauthorized access
+      print('Response status: ${response.statusCode}');
+      print('Response body: ${response.body}');
+
       logoutWhenHasMultiLogin(context);
-      throw Exception('Unauthorized access');
     } else {
-      // If that response was not OK, throw an error.
-      print('Error response: ${response.body}');
-      throw Exception('Failed to load claim details: ${response.statusCode}');
+      print('Response status: ${response.statusCode}');
+      print('Response body: ${response.body}');
+
+      print(response.body);
+      throw Exception('Failed to load post');
     }
-  } catch (error) {
-    // Log any errors that occur
-    print("Error during fetchClaimDetails: $error");
-    return null; // Return null in case of an error
+  } catch (e) {
+    print(e);
+
   }
+
+  return null;
 }
+
+
 
 Future patientAddPromoCode(
     BuildContext context, String token, String code) async {

@@ -25,10 +25,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
   String firebaseUserToken = "";
   FirebaseMessaging _firebaseMessaging = FirebaseMessaging.instance;
 
-  var _emailController = TextEditingController();
-  var _firstnameController = TextEditingController();
-  var _midnameController = TextEditingController();
-  var _lastnameController = TextEditingController();
+  TextEditingController _emailController = TextEditingController() ;
+  TextEditingController _firstnameController = TextEditingController();
+  TextEditingController _midnameController = TextEditingController();
+  TextEditingController _lastnameController = TextEditingController();
   bool loading = true;
   @override
   void initState() {
@@ -226,8 +226,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                   print(_gender);
                                   var connectivityResult = await (Connectivity()
                                       .checkConnectivity());
-                                  if (connectivityResult ==
-                                      ConnectivityResult.mobile) {
+                                  if (await checkInternetConnection()) {
+                                    print("update profile 1");
                                     showDialog(
                                       context: context,
                                       builder: (context) => Center(
@@ -266,51 +266,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("${'send_failed'}")));
                                       }
                                     });
-                                  } else if (connectivityResult ==
-                                      ConnectivityResult.wifi) {
-                                    showDialog(
-                                      context: context,
-                                      builder: (context) => Center(
-                                        child: CircularProgressIndicator(),
-                                      ),
-                                    );
-                                    SharedPreferences prefs =
-                                        await SharedPreferences.getInstance();
-                                    updateEndPoint(
-                                            context,
-                                            prefs.getString('api_token')!,
-                                            _firstnameController.text,
-                                            _lastnameController.text,
-                                            _midnameController.text,
-                                            _emailController.text,
-                                            _date,
-                                            _gender.contains(
-                                                    tr('male'))
-                                                ? "m"
-                                                : "f",
-                                            firebaseUserToken)
-                                        .then((response) {
-                                      if (response!.statusCode
-                                              .toString()
-                                              .contains("200") ==
-                                          true) {
-                                        Navigator.pop(context);
-                                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("${'send_successfully'}")));
-
-                                        Navigator.of(context)
-                                            .pushNamedAndRemoveUntil(
-                                                '/HomePage',
-                                                (Route<dynamic> route) =>
-                                                    false);
-                                      } else {
-                                        Navigator.pop(context);
-                                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("${'send_failed'}")));
-
-
-                                      }
-                                    });
-                                  } else {
-                                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("${'no_internet'}")));
+                                  }
+                                  else {
+                                    print(connectivityResult);
                                   }
                                 }
                               },
@@ -665,7 +623,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
           _midnameController.text = json.decode(response.body)['user']['mname'];
           _lastnameController.text =
               json.decode(response.body)['user']['lname'];
-          _emailController.text = json.decode(response.body)['user']['email'];
+          _emailController.text = json.decode(response.body)['user']['email'] ?? '';
+
         });
       } else if (response.statusCode.toString().contains("401") == true) {
         logoutWhenHasMultiLogin(context);
@@ -685,7 +644,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
       if (hasInternet) {
         setState(() {
           noConnection = false;
-        });
+        });print(noConnection);
         getInfo();
       } else {
         // If not connected to mobile or Wi-Fi, set noConnection to true

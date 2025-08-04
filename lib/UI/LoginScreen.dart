@@ -191,7 +191,7 @@ class _LoginPageState extends State<LoginPage> {
 Future<bool> checkInternetConnection() async {
   try {
     // Make a lightweight GET request to a known website (Google or another stable server)
-    final result = await http.get(Uri.parse('https://www.google.com'));
+    final result = await http.get(Uri.parse('https://jsonplaceholder.typicode.com/posts/1'));
 
     // Check if the response status code is OK (200)
     if (result.statusCode == 200) {
